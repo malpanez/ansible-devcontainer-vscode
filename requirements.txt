@@ -2,23 +2,23 @@
 #    uv export --format requirements-txt --no-hashes --frozen --all-groups -o requirements.txt
 ansible-builder==3.2.0
     # via ansible-navigator
-ansible-compat==26.11.0
+ansible-compat==26.11.1
     # via
     #   ansible-lint
     #   molecule
     #   pytest-ansible
-ansible-core==2.21.6
+ansible-core==2.21.7
     # via
     #   ansible-compat
     #   ansible-devcontainer
     #   ansible-lint
     #   molecule
     #   pytest-ansible
-ansible-lint==26.11.0
+ansible-lint==26.11.1
     # via
     #   ansible-devcontainer
     #   ansible-navigator
-ansible-navigator==26.11.0
+ansible-navigator==26.11.1
     # via ansible-devcontainer
 ansible-runner==2.4.3
     # via ansible-navigator
@@ -41,8 +41,8 @@ black==26.10.1
     # via ansible-lint
 boolean-py==5.0
     # via license-expression
-boto3==1.44.9
-botocore==1.44.9
+boto3==1.44.15
+botocore==1.44.15
     # via
     #   boto3
     #   s3transfer
@@ -72,7 +72,7 @@ colorama==0.4.6
     #   ipython
     #   pytest
     #   radon
-coverage==7.17.5
+coverage==7.18.0
     # via pytest-cov
 cryptography==50.0.2
     # via
@@ -100,7 +100,7 @@ execnet==2.1.2
     # via pytest-xdist
 executing==2.3.0
     # via stack-data
-filelock==4.3.0
+filelock==4.3.2
     # via
     #   ansible-lint
     #   python-discovery
@@ -153,7 +153,7 @@ matplotlib-inline==0.2.2
     # via ipython
 mdurl==0.1.2
     # via markdown-it-py
-molecule==26.11.0
+molecule==26.11.1
     # via molecule-plugins
 molecule-plugins==26.11.0
 mypy==2.4.1
@@ -164,10 +164,10 @@ mypy-extensions==1.2.0
     #   mypy
 nodeenv==1.12.0
     # via pre-commit
-ntia-conformance-checker==6.0.0
+ntia-conformance-checker==6.1.0
 onigurumacffi==1.5.0
     # via ansible-navigator
-packaging==26.3
+packaging==26.4
     # via
     #   ansible-builder
     #   ansible-compat
@@ -200,7 +200,7 @@ pexpect==4.9.0
     # via
     #   ansible-runner
     #   ipython
-platformdirs==4.14.8
+platformdirs==4.14.9
     # via
     #   black
     #   virtualenv
@@ -248,7 +248,7 @@ python-daemon==3.1.2
     # via ansible-runner
 python-dateutil==2.9.0.post0
     # via botocore
-python-discovery==1.9.6
+python-discovery==1.9.9
     # via virtualenv
 pytokens==0.4.1
     # via black
@@ -265,6 +265,7 @@ pyyaml==6.0.4
     #   bandit
     #   detect-secrets
     #   molecule
+    #   ntia-conformance-checker
     #   pre-commit
     #   spdx-tools
     #   yamllint
@@ -284,6 +285,8 @@ requests==2.34.2
     #   molecule-plugins
 resolvelib==1.2.1
     # via ansible-core
+rfc8785==0.1.4
+    # via ntia-conformance-checker
 rich==15.0.0
     # via
     #   bandit
@@ -341,7 +344,7 @@ urllib3==2.8.0
     #   botocore
     #   docker
     #   requests
-virtualenv==21.15.12
+virtualenv==21.15.14
     # via pre-commit
 vulture==2.16
 wcmatch==12.0.4
