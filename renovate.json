@@ -76,10 +76,16 @@
       "groupName": "github-actions"
     },
     {
-      "description": "Group the terraform-stack CLI tools, with the AWS CLI: it moved from the terraform Dockerfile to devcontainers/scripts/install-aws-cli.sh, the one pin devcontainer-terraform-aws and devcontainer-ansible-aws share, and stays in this group so its bumps keep arriving batched as before.",
+      "description": "Group the terraform-stack CLI tools, with the AWS CLI: it moved from the terraform Dockerfile to devcontainers/scripts/install-aws-cli.sh, the one pin devcontainer-terraform-aws and devcontainer-ansible-aws share, and stays in this group so its bumps keep arriving batched as before. Only dependencies pinned solely in these files belong here: matchFileNames alone would split a shared one (uv, gh, the debian digest, the dockerfile syntax) into this group for its terraform occurrence and another PR for the rest, and each half fails the one-version-per-Dockerfile tests (#695 and #696 for gh). The negated names leave those to the default per-dependency PR that updates every file; tests/test_renovate_groups.py pins it.",
       "matchFileNames": [
         "devcontainers/terraform/Dockerfile",
         "devcontainers/scripts/install-aws-cli.sh"
+      ],
+      "matchPackageNames": [
+        "!astral-sh/uv",
+        "!cli/cli",
+        "!debian",
+        "!docker/dockerfile"
       ],
       "groupName": "terraform-stack tools"
     },
