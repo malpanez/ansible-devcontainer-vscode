@@ -9,7 +9,7 @@
 # Debian 13 like the other Debian stacks, and it has to be: podman >= 5
 # needs the userland bookworm does not have.
 # Stage 1: trixie + checksum-verified uv, shared by builder and runtime
-FROM python:3.14-slim-trixie@sha256:930e1abba7c4e8f96ed93e8012c35d174d7732752731bbd5e8e757d7ec6f3966 AS uv-base
+FROM python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS uv-base
 
 # renovate: datasource=github-releases depName=astral-sh/uv
 ARG UV_VERSION="0.13.7"
