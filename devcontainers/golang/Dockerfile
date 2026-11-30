@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 # 1.27.4 taken at 3 days old, an owner-approved exception to the 14-day
 # release age (2026-11-19): it fixes eight high cgo build-time code
 # execution CVEs (CVE-2026-97033..97039, 97043) in 1.27.3, reachable in a
