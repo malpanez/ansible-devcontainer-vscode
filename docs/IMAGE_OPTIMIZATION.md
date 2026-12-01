@@ -41,7 +41,7 @@ Installing `uv` via `pip install uv` drags in pip's overhead. The image download
 
 ```dockerfile
 # renovate: datasource=github-releases depName=astral-sh/uv
-ARG UV_VERSION=0.13.6
+ARG UV_VERSION=0.13.9
 ```
 
 Benefits:

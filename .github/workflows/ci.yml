@@ -377,6 +377,9 @@ jobs:
               - '.github/workflows/*.yml'
               - 'Makefile'
               - '.pre-commit-config.yaml'
+              # tests/test_renovate_groups.py, test_ansible_legacy.py and
+              # test_python_support.py read Renovate's rules.
+              - 'renovate.json'
 
       # The image job's matrix: the images whose image-<name> filter matched,
       # and whether the base job must run, for base itself or for an image
