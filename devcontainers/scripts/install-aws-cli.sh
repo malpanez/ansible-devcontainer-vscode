@@ -18,7 +18,7 @@
 set -euo pipefail
 
 # renovate: datasource=github-tags depName=aws/aws-cli
-AWS_CLI_VERSION=2.39.6
+AWS_CLI_VERSION=2.40.4
 AWS_CLI_SHA256_X86_64=7a121264f2637a3b90767aaf5bdd43ee88b8c925a931d0479fa2ce22b1a2fa76
 AWS_CLI_SHA256_AARCH64=5763332bdcb432c19ee122545856fd350c3bb306753212deedcfccc76f4d20c3
 
