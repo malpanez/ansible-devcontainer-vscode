@@ -65,7 +65,7 @@ RUN --mount=type=cache,target=/var/lib/apt/lists,id=apt-lists-${TARGETARCH},shar
 # (+40 MiB, over the ansible budget in #661). The .deb is checked against
 # the release's checksums file and depends only on git, installed above.
 # renovate: datasource=github-releases depName=cli/cli
-ARG GH_VERSION=2.103.3
+ARG GH_VERSION=2.104.0
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN GH_ARCH="$(dpkg --print-architecture)" \
     && curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${GH_ARCH}.deb" \
