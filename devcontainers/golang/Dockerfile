@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 # 1.27.4 taken at 3 days old, an owner-approved exception to the 14-day
 # release age (2026-11-19): it fixes eight high cgo build-time code
 # execution CVEs (CVE-2026-97033..97039, 97043) in 1.27.3, reachable in a
@@ -25,7 +25,7 @@ RUN apk upgrade --no-cache \
 
 ARG IMAGE_VENDOR="malpanez"
 # renovate: datasource=github-releases depName=astral-sh/uv
-ARG UV_VERSION=0.13.7
+ARG UV_VERSION=0.13.8
 
 LABEL org.opencontainers.image.source="https://github.com/malpanez/ansible-devcontainer-vscode" \
       org.opencontainers.image.description="Golang devcontainer with uv-driven pre-commit workflow" \

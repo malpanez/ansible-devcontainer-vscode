@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28
+# syntax=docker/dockerfile:1.29
 # The builder and the runtime stage both start from the hardened
 # devcontainer-base layer (apt tools, gh, checksum-verified uv, pre-commit
 # and yamllint, vscode user), so the two stages and the base pulled beside
@@ -21,7 +21,7 @@
 # (Dockerfiles allow no trailing NOSONAR comment, and automatic analysis
 # ignores sonar.issue.ignore.*), so it must be deactivated in the
 # project's quality profile instead.
-ARG BASE_IMAGE=ghcr.io/malpanez/devcontainer-base:main@sha256:5595df5ee9ca25e537a4d18974d2f8b56baf81578d26b3db126ae1f22975f33b
+ARG BASE_IMAGE=ghcr.io/malpanez/devcontainer-base:main@sha256:6b05f7872505d7e81e85983bb93bd66d3e24c0b82dc9dc45fe63ca6629821984
 
 # Stage 1: install the locked Python stack. Build tools live only in this
 # stage: arm64 needs gcc + libonig-dev because onigurumacffi (pulled in by

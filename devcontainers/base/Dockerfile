@@ -1,5 +1,5 @@
-# syntax=docker/dockerfile:1.28
-FROM python:3.14.10-slim-trixie@sha256:930e1abba7c4e8f96ed93e8012c35d174d7732752731bbd5e8e757d7ec6f3966
+# syntax=docker/dockerfile:1.29
+FROM python:3.14.10-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
 
 # BuildKit platform arguments
 ARG TARGETPLATFORM
@@ -21,7 +21,7 @@ ENV UV_INSTALL_DIR=/usr/local/bin
 ENV UV_LINK_MODE=copy
 ENV UV_COMPILE_BYTECODE=1
 # renovate: datasource=github-releases depName=astral-sh/uv
-ARG UV_VERSION=0.13.7
+ARG UV_VERSION=0.13.8
 
 # Common system packages used across Python-based stacks.
 # sudo is deliberately absent: it has had no rules since 1a62ea6, so it was a
