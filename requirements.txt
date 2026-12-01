@@ -41,8 +41,8 @@ black==26.10.1
     # via ansible-lint
 boolean-py==5.0
     # via license-expression
-boto3==1.44.16
-botocore==1.44.16
+boto3==1.44.17
+botocore==1.44.17
     # via
     #   boto3
     #   s3transfer
@@ -347,7 +347,7 @@ urllib3==2.8.0
 virtualenv==21.15.14
     # via pre-commit
 vulture==2.16
-wcmatch==12.0.4
+wcmatch==13.0
     # via
     #   ansible-lint
     #   molecule
