@@ -41,8 +41,8 @@ black==26.10.1
     # via ansible-lint
 boolean-py==5.0
     # via license-expression
-boto3==1.44.15
-botocore==1.44.15
+boto3==1.44.16
+botocore==1.44.16
     # via
     #   boto3
     #   s3transfer

@@ -12,7 +12,7 @@
 FROM python:3.14-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS uv-base
 
 # renovate: datasource=github-releases depName=astral-sh/uv
-ARG UV_VERSION="0.13.8"
+ARG UV_VERSION="0.13.9"
 
 # LANG: the python base sets it on some digests only (3.14.8 did not, 3.14.10
 # does), so a digest bump could turn it off.
@@ -120,7 +120,7 @@ ENV WORKSPACE=/workspace \
 # "community-distributed 2.45.x / 2.46.x version is broken due to deprecated
 # GitHub APIs". It depends only on git, installed in the list below.
 # renovate: datasource=github-releases depName=cli/cli
-ARG GH_VERSION=2.103.3
+ARG GH_VERSION=2.104.0
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # hadolint ignore=DL3008
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
