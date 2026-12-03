@@ -6,12 +6,12 @@ This document explains the techniques applied to keep devcontainer images as sma
 
 | Stack     | Before (historical) | Now (v2.x, MiB uncompressed, `linux/amd64`) |
 | --------- | ------------------- | ------------------------------------------- |
-| Ansible   | ~1,050 MB           | 436 MiB                                     |
-| Terraform | ~480 MB             | 669 MiB                                     |
-| LaTeX     | ~420 MB             | 335 MiB                                     |
-| Go        | ~210 MB             | 376 MiB                                     |
+| Ansible   | ~1,050 MB           | 545 MiB                                     |
+| Terraform | ~480 MB             | 674 MiB                                     |
+| LaTeX     | ~420 MB             | 340 MiB                                     |
+| Go        | ~210 MB             | 387 MiB                                     |
 
-The "Before" column is the historical figure this page was written with; the right column is what CI measures today (`.github/image-size-budgets.json` holds the enforced limits). Terraform and Go grew past the old figures because every image now also carries `pre-commit`, `yamllint`, `gh`, a uv-managed Python for them and an upgrade layer.
+The "Before" column is the historical figure this page was written with; the right column is what CI's size gate measured on 2026-11-30 and 2026-12-01 (`.github/image-size-budgets.json` holds the enforced limits). Terraform and Go grew past the old figures because every image now also carries `pre-commit`, `yamllint`, `gh`, a uv-managed Python for them and an upgrade layer; Ansible also carries the side-by-side ansible-core 2.16 env (about 107 MiB).
 For context, Microsoft's equivalent devcontainer images range from 1.4–1.8 GB.
 
 ---
@@ -41,7 +41,8 @@ Installing `uv` via `pip install uv` drags in pip's overhead. The image download
 
 ```dockerfile
 # renovate: datasource=github-releases depName=astral-sh/uv
-ARG UV_VERSION=0.13.6
+# The pinned value is in devcontainers/base/Dockerfile.
+ARG UV_VERSION=x.y.z
 ```
 
 Benefits:
@@ -52,7 +53,7 @@ Benefits:
 
 ### 3. Multi-Stage Build for Terraform
 
-The `fetch` stage downloads all binaries (terraform, terragrunt, tflint, sops, age) on `$BUILDPLATFORM` and only copies the binaries into the final image. The `curl`, `unzip`, and APT cache never appear in the final layer:
+The `fetch` stage downloads all binaries (terraform, terragrunt, tflint, sops, age) on `$BUILDPLATFORM` and only copies the binaries into the final image. The downloaded archives, checksum files and the `fetch` stage's APT cache never reach the final image; the final stage installs only what the tools need at run time:
 
 ```dockerfile
 FROM --platform=$BUILDPLATFORM debian:trixie-slim AS fetch
@@ -111,7 +112,8 @@ Every `ARG TOOL_VERSION=x.y.z` now has a `# renovate:` annotation so Renovate Bo
 
 ```dockerfile
 # renovate: datasource=github-releases depName=hashicorp/terraform
-ARG TERRAFORM_VERSION=1.17.0
+# The pinned value is in devcontainers/terraform/Dockerfile.
+ARG TERRAFORM_VERSION=x.y.z
 ```
 
 This eliminates version drift without manual tracking.
