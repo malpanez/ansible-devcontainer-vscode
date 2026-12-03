@@ -84,6 +84,21 @@ It replaced Dependabot because this repo pins tool versions in Dockerfile
   `vulnerabilityAlerts.automerge` is set, because the ordinary automerge
   rule only matches patch/minor — a HIGH advisory once waited six days
   purely because its fix was a major. CI still gates the merge.
+- **Python packages wait 14 days, security fixes included.** Both
+  pyproject.toml files set `[tool.uv] exclude-newer = "14 days"`, so uv
+  ignores anything uploaded in the last 14 days, transitive packages too.
+  Renovate cannot see that: for a direct dependency its security update
+  locks nothing and no PR appears; for a transitive one the PR fails with
+  "filtered by exclude-newer". The grype gate (high, fixable) is then the
+  only alarm. To let an urgent fix in early:
+  1. Add the package and every package pinned with it (boto3 needs
+     botocore) to `[tool.uv] exclude-newer-package = { boto3 = false,
+     botocore = false }` in the pyproject.toml that locks it.
+  2. Run `uv lock --upgrade-package boto3 --upgrade-package botocore` with
+     the uv in `ARG UV_VERSION` (an entry alone changes nothing until uv
+     resolves again), and let the companion regenerate the exports.
+  3. Remove the entry once the version is 14 days old; removing it earlier
+     fails `uv lock --locked`, and the next lock downgrades it again.
 - **Dependabot must stay off.** Deleting `.github/dependabot.yml` only
   stops *version* updates; *security* updates are a separate
   repository-level toggle that will re-open PRs duplicating Renovate's.

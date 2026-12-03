@@ -241,7 +241,7 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "Lock file maintenance has no release timestamp, so under minimumReleaseAge it would be held for good and uv.lock would stop being refreshed. Renovate's own security:minimumReleaseAge presets exempt it the same way. uv enforces the age instead: [tool.uv] exclude-newer = \"14 days\" in both pyproject.toml files (the root and devcontainers/ansible/legacy/ansible-core-2.16) makes the upgrade resolution ignore every file uploaded less than 14 days ago, transitive packages included. uv.lock records only the span (exclude-newer-span = \"P14D\"), so uv lock --check and --locked stay green as time passes; the cutoff moves only when uv resolves again, as lock file maintenance does with --upgrade. A security fix younger than 14 days cannot lock until it ages; let one in early with [tool.uv] exclude-newer-package.",
+      "description": "Lock file maintenance has no release timestamp, so under minimumReleaseAge it would be held for good and uv.lock would stop being refreshed. Renovate's own security:minimumReleaseAge presets exempt it the same way. uv enforces the age instead: [tool.uv] exclude-newer = \"14 days\" in both pyproject.toml files (the root and devcontainers/ansible/legacy/ansible-core-2.16) makes the upgrade resolution ignore every file uploaded less than 14 days ago, transitive packages included. uv.lock records only the span (exclude-newer-span = \"P14D\"), so uv lock --check and --locked stay green as time passes; the cutoff moves only when uv resolves again, as lock file maintenance does with --upgrade. A security fix younger than 14 days cannot lock until it ages; to let one in early, add it and every co-pinned package (boto3 needs botocore) to [tool.uv] exclude-newer-package with the value false, run uv lock --upgrade-package <name> with the pinned uv, and remove the entry once the version is 14 days old (see docs/MAINTENANCE.md).",
       "matchUpdateTypes": [
         "lockFileMaintenance"
       ],
@@ -451,7 +451,7 @@
     }
   ],
   "vulnerabilityAlerts": {
-    "description": "Security fixes must not wait for a human. The automerge rule below covers only patch/minor, so the cryptography 49->50 fix for a HIGH Bleichenbacher advisory sat open for six days purely because it was a major. CI still gates it: a red pipeline means no merge.",
+    "description": "Security fixes must not wait for a human. The automerge rule below covers only patch/minor, so the cryptography 49->50 fix for a HIGH Bleichenbacher advisory sat open for six days purely because it was a major. CI still gates it: a red pipeline means no merge. Exception: Python packages. uv's exclude-newer (14 days, pyproject.toml) also holds back a security fix younger than 14 days: for a direct dependency Renovate's lock update changes nothing and no PR appears, for a transitive one the PR fails to lock. Let an urgent fix in by hand; docs/MAINTENANCE.md has the steps.",
     "automerge": true,
     "labels": [
       "dependencies",
