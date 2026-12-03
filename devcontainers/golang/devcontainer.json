@@ -1,6 +1,6 @@
 {
   "name": "Go Dev Container",
-  "image": "ghcr.io/malpanez/devcontainer-golang:v2.3.2@sha256:c5444b436e42ccf99c5911a09603dd33e5cc3f76394ed135c44dc9472f5d69b2",
+  "image": "ghcr.io/malpanez/devcontainer-golang:v2.3.3@sha256:f3abe4be5d6707a9413bad40055422cc23d38273328f2afb59052ab17620752a",
   "customizations": {
     "vscode": {
       "extensions": [

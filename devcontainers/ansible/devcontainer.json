@@ -1,6 +1,6 @@
 {
   "name": "Ansible Dev Container",
-  "image": "ghcr.io/malpanez/devcontainer-ansible:v2.3.2@sha256:1b65ffa152c2c628bb97f03886e01495f40758f7e31a193d39c6fe609ac66994",
+  "image": "ghcr.io/malpanez/devcontainer-ansible:v2.3.3@sha256:6d38a41e95d0e1f4d621b613e279c2c2ea436189708c78cbb6107f17f363703a",
   "runArgs": [
     "--init"
   ],

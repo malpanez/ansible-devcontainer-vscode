@@ -1,6 +1,6 @@
 {
   "name": "Terraform Dev Container",
-  "image": "ghcr.io/malpanez/devcontainer-terraform:v2.3.2@sha256:c77c2084362f4e7486058feefc926141ec8f66610f39f658777e6cf6c8bc3812",
+  "image": "ghcr.io/malpanez/devcontainer-terraform:v2.3.3@sha256:59b6ab36e82a53f313f77daba8344010faf9ea589c17bdc3d65fc5f15829df40",
   "customizations": {
     "vscode": {
       "extensions": [
