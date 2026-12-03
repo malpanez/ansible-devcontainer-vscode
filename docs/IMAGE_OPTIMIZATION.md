@@ -41,7 +41,8 @@ Installing `uv` via `pip install uv` drags in pip's overhead. The image download
 
 ```dockerfile
 # renovate: datasource=github-releases depName=astral-sh/uv
-ARG UV_VERSION=x.y.z  # the pinned value is in devcontainers/base/Dockerfile
+# The pinned value is in devcontainers/base/Dockerfile.
+ARG UV_VERSION=x.y.z
 ```
 
 Benefits:
@@ -111,7 +112,8 @@ Every `ARG TOOL_VERSION=x.y.z` now has a `# renovate:` annotation so Renovate Bo
 
 ```dockerfile
 # renovate: datasource=github-releases depName=hashicorp/terraform
-ARG TERRAFORM_VERSION=x.y.z  # the pinned value is in devcontainers/terraform/Dockerfile
+# The pinned value is in devcontainers/terraform/Dockerfile.
+ARG TERRAFORM_VERSION=x.y.z
 ```
 
 This eliminates version drift without manual tracking.
