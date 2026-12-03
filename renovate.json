@@ -241,7 +241,7 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "Lock file maintenance has no release timestamp, so under minimumReleaseAge it would be held for good and uv.lock would stop being refreshed. Renovate's own security:minimumReleaseAge presets exempt it the same way. The cost: it can bring in a transitive package younger than 14 days. Closing that needs uv to enforce the age itself ([tool.uv] exclude-newer = \"14 days\", which uv 0.13.6 accepts), a change that re-locks uv.lock and is left to its own pull request.",
+      "description": "Lock file maintenance has no release timestamp, so under minimumReleaseAge it would be held for good and uv.lock would stop being refreshed. Renovate's own security:minimumReleaseAge presets exempt it the same way. uv enforces the age instead: [tool.uv] exclude-newer = \"14 days\" in both pyproject.toml files (the root and devcontainers/ansible/legacy/ansible-core-2.16) makes the upgrade resolution ignore every file uploaded less than 14 days ago, transitive packages included. uv.lock records only the span (exclude-newer-span = \"P14D\"), so uv lock --check and --locked stay green as time passes; the cutoff moves only when uv resolves again, as lock file maintenance does with --upgrade. A security fix younger than 14 days cannot lock until it ages; let one in early with [tool.uv] exclude-newer-package.",
       "matchUpdateTypes": [
         "lockFileMaintenance"
       ],
