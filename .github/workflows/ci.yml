@@ -377,6 +377,9 @@ jobs:
               - '.github/workflows/*.yml'
               - 'Makefile'
               - '.pre-commit-config.yaml'
+              # tests/test_renovate_groups.py, test_ansible_legacy.py,
+              # test_python_support.py and test_release_workflows.py read it.
+              - 'renovate.json'
 
       # The image job's matrix: the images whose image-<name> filter matched,
       # and whether the base job must run, for base itself or for an image
@@ -491,11 +494,14 @@ jobs:
         run: |
           set -euo pipefail
           DEST="${RUNNER_TEMP}/tflint"
+          # --retry-all-errors: GitHub release downloads intermittently return 618
+          # (jwt:expired), which plain --retry does not retry; each retry asks
+          # github.com for a fresh token.
           BASE="https://github.com/terraform-linters/tflint/releases/download/v${TFLINT_VERSION}"
           mkdir -p "${DEST}/bin"
-          curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 \
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors \
             "${BASE}/tflint_linux_amd64.zip" -o "${DEST}/tflint_linux_amd64.zip"
-          curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 \
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors \
             "${BASE}/checksums.txt" -o "${DEST}/checksums.txt"
           (cd "${DEST}" && grep ' tflint_linux_amd64.zip$' checksums.txt | sha256sum --check --strict -)
           unzip -q "${DEST}/tflint_linux_amd64.zip" tflint -d "${DEST}/bin"
@@ -835,9 +841,10 @@ jobs:
           BASE_URL="https://github.com/GoogleContainerTools/container-structure-test/releases/download/${CST_VERSION}"
           DEST="$(mktemp -d)"
           # --retry: a 504 from GitHub releases broke builds on 2026-09-14.
-          curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 \
+          # --retry-all-errors: also 618 (jwt:expired), which --retry skips.
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors \
             "${BASE_URL}/container-structure-test-linux-amd64" -o "${DEST}/container-structure-test-linux-amd64"
-          curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 \
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors \
             "${BASE_URL}/checksums.txt" -o "${DEST}/checksums.txt"
           (cd "${DEST}" && grep ' container-structure-test-linux-amd64$' checksums.txt | sha256sum --check --strict -)
           install -m 0755 "${DEST}/container-structure-test-linux-amd64" /usr/local/bin/container-structure-test
@@ -1524,9 +1531,10 @@ jobs:
           BASE_URL="https://github.com/GoogleContainerTools/container-structure-test/releases/download/${CST_VERSION}"
           DEST="$(mktemp -d)"
           # --retry: a 504 from GitHub releases broke builds on 2026-09-14.
-          curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 \
+          # --retry-all-errors: also 618 (jwt:expired), which --retry skips.
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors \
             "${BASE_URL}/${ASSET}" -o "${DEST}/${ASSET}"
-          curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 \
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors \
             "${BASE_URL}/checksums.txt" -o "${DEST}/checksums.txt"
           (cd "${DEST}" && grep " ${ASSET}\$" checksums.txt | sha256sum --check --strict -)
           install -m 0755 "${DEST}/${ASSET}" /usr/local/bin/container-structure-test

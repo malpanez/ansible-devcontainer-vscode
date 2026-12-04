@@ -55,6 +55,10 @@
         url: "{{ ansible_environment_uv_checksums_url }}"
         dest: "{{ ansible_environment_uv_tempdir.path }}/{{ ansible_environment_uv_checksums_manifest }}"
         mode: '0644'
+      register: ansible_environment_uv_checksum_download
+      until: ansible_environment_uv_checksum_download is succeeded
+      retries: 5
+      delay: 2
       when:
         - ansible_environment_uv_enforce_checksum | bool
         - ansible_environment_uv_effective_checksum | length == 0
@@ -111,6 +115,10 @@
         dest: "{{ ansible_environment_uv_tempdir.path }}/{{ ansible_environment_uv_archive_filename }}"
         mode: '0644'
         checksum: "{{ ansible_environment_uv_effective_checksum if (ansible_environment_uv_effective_checksum | length > 0) else omit }}"
+      register: ansible_environment_uv_archive_download
+      until: ansible_environment_uv_archive_download is succeeded
+      retries: 5
+      delay: 2
 
     - name: Extract uv archive
       ansible.builtin.unarchive:

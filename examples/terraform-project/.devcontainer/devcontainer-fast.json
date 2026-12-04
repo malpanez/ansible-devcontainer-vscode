@@ -1,6 +1,6 @@
 {
   "name": "Terraform Project Development (Fast - No Build)",
-  "image": "ghcr.io/malpanez/devcontainer-terraform-aws:v2.3.2@sha256:029350d64089916ccb546a4d320822f2c99769871754c28266d1ed44a2b9b433",
+  "image": "ghcr.io/malpanez/devcontainer-terraform-aws:v2.3.3@sha256:7705ba23da7fe0bf98421b7c38a53767e16fe5fb84d24dfbed0db435c510bd1e",
 
   "containerEnv": {
     "PRE_COMMIT_HOME": "/home/vscode/.cache/pre-commit"
