@@ -21,7 +21,7 @@
 # (Dockerfiles allow no trailing NOSONAR comment, and automatic analysis
 # ignores sonar.issue.ignore.*), so it must be deactivated in the
 # project's quality profile instead.
-ARG BASE_IMAGE=ghcr.io/malpanez/devcontainer-base:main@sha256:67760b05e962c0f081ab483a9b86d09fefdd97a0819b5fbd9bdea11d03add01a
+ARG BASE_IMAGE=ghcr.io/malpanez/devcontainer-base:main@sha256:c169dc409853d4618af11d14489ea4912974661e3386f8f2c361584f2b8a7c62
 
 # Stage 1: install the locked Python stack. Build tools live only in this
 # stage: arm64 needs gcc + libonig-dev because onigurumacffi (pulled in by
