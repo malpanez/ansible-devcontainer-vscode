@@ -31,18 +31,18 @@ attrs==26.1.0
     #   jsonschema
     #   referencing
 bandit==1.9.4
-bcrypt==5.0.0
+bcrypt==5.1.0
     # via paramiko
 beartype==0.23.1
     # via spdx-tools
 bindep==2.14.0
     # via ansible-builder
-black==26.10.1
+black==26.12.0
     # via ansible-lint
 boolean-py==5.0
     # via license-expression
-boto3==1.44.17
-botocore==1.44.17
+boto3==1.44.19
+botocore==1.44.19
     # via
     #   boto3
     #   s3transfer
@@ -74,7 +74,7 @@ colorama==0.4.6
     #   radon
 coverage==7.18.0
     # via pytest-cov
-cryptography==50.0.2
+cryptography==51.0.1
     # via
     #   ansible-core
     #   ansible-lint
@@ -100,21 +100,21 @@ execnet==2.1.2
     # via pytest-xdist
 executing==2.3.0
     # via stack-data
-filelock==4.3.2
+filelock==4.3.3
     # via
     #   ansible-lint
     #   python-discovery
     #   virtualenv
 identify==2.6.20
     # via pre-commit
-idna==3.20
+idna==3.21
     # via requests
 iniconfig==2.3.1
     # via pytest
 invoke==3.0.3
     # via paramiko
 ipython==9.19.1
-ipython-pygments-lexers==1.1.1
+ipython-pygments-lexers==1.2.0
     # via ipython
 jedi==0.20.1
     # via ipython
@@ -153,7 +153,7 @@ matplotlib-inline==0.2.2
     # via ipython
 mdurl==0.1.2
     # via markdown-it-py
-molecule==26.11.1
+molecule==26.12.0
     # via molecule-plugins
 molecule-plugins==26.11.0
 mypy==2.4.1
@@ -186,7 +186,7 @@ parsley==1.3
     # via bindep
 parso==0.8.7
     # via jedi
-passlib==1.9.5
+passlib==1.9.6
     # via ansible-devcontainer
 pathspec==1.1.1
     # via
@@ -248,7 +248,7 @@ python-daemon==3.1.2
     # via ansible-runner
 python-dateutil==2.9.0.post0
     # via botocore
-python-discovery==1.9.9
+python-discovery==1.9.10
     # via virtualenv
 pytokens==0.4.1
     # via black
@@ -336,7 +336,7 @@ typing-extensions==4.16.0
     #   referencing
 tzdata==2026.6
     # via ansible-navigator
-uritools==7.0.1
+uritools==7.0.2
     # via spdx-tools
 urllib3==2.8.0
     # via
@@ -344,16 +344,16 @@ urllib3==2.8.0
     #   botocore
     #   docker
     #   requests
-virtualenv==21.15.14
+virtualenv==21.16.0
     # via pre-commit
 vulture==2.16
 wcmatch==13.0
     # via
     #   ansible-lint
     #   molecule
-wcwidth==0.9.5
+wcwidth==0.9.6
     # via prompt-toolkit
-xmltodict==1.0.4
+xmltodict==1.0.6
     # via spdx-tools
 yamllint==1.38.0
     # via
