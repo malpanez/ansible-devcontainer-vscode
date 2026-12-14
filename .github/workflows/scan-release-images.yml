@@ -178,7 +178,7 @@ jobs:
       # scan that breaks leaves the image unjudged instead of passing.
       - name: Scan ${{ matrix.name }} with Grype
         id: grype_amd64
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439  # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
         continue-on-error: true
         env:
           GRYPE_CONFIG: ${{ github.workspace }}/.grype.yaml
@@ -235,7 +235,7 @@ jobs:
       - name: Scan ${{ matrix.name }} (arm64) with Grype
         id: grype_arm64
         if: always() && steps.arm64.outputs.ref != ''
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439  # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
         continue-on-error: true
         env:
           GRYPE_CONFIG: ${{ github.workspace }}/.grype.yaml
