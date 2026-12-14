@@ -1,6 +1,6 @@
 {
   "name": "LaTeX Dev Container",
-  "image": "ghcr.io/malpanez/devcontainer-latex:v2.3.3@sha256:310063bd75022dc4a46f2997df3defa6b356c99bbd407bd8d7a347c521c271a8",
+  "image": "ghcr.io/malpanez/devcontainer-latex:v2.3.4@sha256:3e9bfdc554736e131e6e5964cdb40d24ab40b4b2d87ee331f5d1a459cac319e4",
   "customizations": {
     "vscode": {
       "extensions": [

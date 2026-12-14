@@ -1,6 +1,6 @@
 {
   "name": "Ansible Dev Container (Podman host + Execution Environments)",
-  "image": "ghcr.io/malpanez/devcontainer-ansible-podman:v2.3.3@sha256:68304cb58ac0a5aedba1c21e603aeaec6ffda89b322e5f2aa2035c767ca5aada",
+  "image": "ghcr.io/malpanez/devcontainer-ansible-podman:v2.3.4@sha256:12a7e8cd53bec0510c479a5e5c385e795b5d1571f82ccb94bfce4ec2181cf09f",
   "runArgs": [
     "--systemd=false",
     "--userns=host",
