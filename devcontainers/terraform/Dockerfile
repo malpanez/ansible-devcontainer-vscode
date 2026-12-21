@@ -1,15 +1,15 @@
 # syntax=docker/dockerfile:1.29
 ARG DEBIAN_VERSION=trixie-slim
 # renovate: datasource=github-releases depName=hashicorp/terraform
-ARG TERRAFORM_VERSION=1.17.2
+ARG TERRAFORM_VERSION=1.17.3
 # renovate: datasource=github-releases depName=gruntwork-io/terragrunt
-ARG TERRAGRUNT_VERSION=1.2.3
+ARG TERRAGRUNT_VERSION=1.2.4
 # renovate: datasource=github-releases depName=terraform-linters/tflint
 ARG TFLINT_VERSION=0.66.0
 # renovate: datasource=github-releases depName=getsops/sops
 ARG SOPS_VERSION=3.13.3
 # renovate: datasource=github-releases depName=FiloSottile/age
-ARG AGE_VERSION=1.3.2
+ARG AGE_VERSION=1.4.0
 # renovate: datasource=github-releases depName=astral-sh/uv
 ARG UV_VERSION=0.13.9
 # renovate: datasource=github-releases depName=cli/cli
