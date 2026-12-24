@@ -1,21 +1,21 @@
 # syntax=docker/dockerfile:1.29
 ARG DEBIAN_VERSION=trixie-slim
 # renovate: datasource=github-releases depName=hashicorp/terraform
-ARG TERRAFORM_VERSION=1.17.2
+ARG TERRAFORM_VERSION=1.17.3
 # renovate: datasource=github-releases depName=gruntwork-io/terragrunt
-ARG TERRAGRUNT_VERSION=1.2.2
+ARG TERRAGRUNT_VERSION=1.2.4
 # renovate: datasource=github-releases depName=terraform-linters/tflint
 ARG TFLINT_VERSION=0.66.0
 # renovate: datasource=github-releases depName=getsops/sops
 ARG SOPS_VERSION=3.13.3
 # renovate: datasource=github-releases depName=FiloSottile/age
-ARG AGE_VERSION=1.3.2
+ARG AGE_VERSION=1.4.0
 # renovate: datasource=github-releases depName=astral-sh/uv
-ARG UV_VERSION=0.13.9
+ARG UV_VERSION=0.13.14
 # renovate: datasource=github-releases depName=cli/cli
-ARG GH_VERSION=2.104.0
+ARG GH_VERSION=2.106.1
 
-FROM --platform=$BUILDPLATFORM debian:${DEBIAN_VERSION}@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS fetch
+FROM --platform=$BUILDPLATFORM debian:${DEBIAN_VERSION}@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS fetch
 ARG TARGETARCH
 ARG TERRAFORM_VERSION TFLINT_VERSION TERRAGRUNT_VERSION SOPS_VERSION AGE_VERSION
 
@@ -33,11 +33,13 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 # Every artifact is verified against its upstream checksum manifest;
 # age publishes no manifest, so its hash is pinned per release.
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+# --retry-all-errors: GitHub release downloads intermittently return 618 (jwt:expired),
+# which plain --retry does not retry; each retry asks github.com for a fresh token.
 # hadolint ignore=DL3003
 RUN set -eux; \
     case "$TARGETARCH" in \
-      amd64) ARCH="amd64"; AGE_SHA256="cbe24006683f8eb669266162894b9a522a1af52f2665fbc63a4bb032ed26ac10" ;; \
-      arm64) ARCH="arm64"; AGE_SHA256="6b8dc4333c53a5a57c9e5834e3a48f92605d7154014cd07269ff3327db5d37f4" ;; \
+      amd64) ARCH="amd64"; AGE_SHA256="63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd" ;; \
+      arm64) ARCH="arm64"; AGE_SHA256="2d6f8a8c3eb30f365103993601a71fce71e57eeccf6a4c43c42192f899eab436" ;; \
       *) echo "Unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
     esac; \
     mkdir -p /tmp/bin /tmp/dl; \
@@ -48,21 +50,21 @@ RUN set -eux; \
       -o terraform_SHA256SUMS; \
     grep " terraform_${TERRAFORM_VERSION}_linux_${ARCH}.zip" terraform_SHA256SUMS | sha256sum -c -; \
     unzip -d /tmp/bin "terraform_${TERRAFORM_VERSION}_linux_${ARCH}.zip"; \
-    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 "https://github.com/gruntwork-io/terragrunt/releases/download/v${TERRAGRUNT_VERSION}/terragrunt_linux_${ARCH}" \
+    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors "https://github.com/gruntwork-io/terragrunt/releases/download/v${TERRAGRUNT_VERSION}/terragrunt_linux_${ARCH}" \
       -o "terragrunt_linux_${ARCH}"; \
-    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 "https://github.com/gruntwork-io/terragrunt/releases/download/v${TERRAGRUNT_VERSION}/SHA256SUMS" \
+    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors "https://github.com/gruntwork-io/terragrunt/releases/download/v${TERRAGRUNT_VERSION}/SHA256SUMS" \
       -o terragrunt_SHA256SUMS; \
     grep -E " terragrunt_linux_${ARCH}\$" terragrunt_SHA256SUMS | sha256sum -c -; \
     install -m 0755 "terragrunt_linux_${ARCH}" /tmp/bin/terragrunt; \
-    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 "https://github.com/terraform-linters/tflint/releases/download/v${TFLINT_VERSION}/tflint_linux_${ARCH}.zip" \
+    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors "https://github.com/terraform-linters/tflint/releases/download/v${TFLINT_VERSION}/tflint_linux_${ARCH}.zip" \
       -o "tflint_linux_${ARCH}.zip"; \
-    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 "https://github.com/terraform-linters/tflint/releases/download/v${TFLINT_VERSION}/checksums.txt" \
+    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors "https://github.com/terraform-linters/tflint/releases/download/v${TFLINT_VERSION}/checksums.txt" \
       -o tflint_checksums.txt; \
     grep " tflint_linux_${ARCH}.zip" tflint_checksums.txt | sha256sum -c -; \
     unzip -d /tmp/bin "tflint_linux_${ARCH}.zip"; \
-    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 "https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.linux.${ARCH}" \
+    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors "https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.linux.${ARCH}" \
       -o "sops-v${SOPS_VERSION}.linux.${ARCH}"; \
-    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 "https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.checksums.txt" \
+    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors "https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.checksums.txt" \
       -o sops_checksums.txt; \
     grep -E " sops-v${SOPS_VERSION}\.linux\.${ARCH}\$" sops_checksums.txt | sha256sum -c -; \
     install -m 0755 "sops-v${SOPS_VERSION}.linux.${ARCH}" /tmp/bin/sops; \
@@ -72,7 +74,7 @@ RUN set -eux; \
 
 # devcontainer-terraform. Not the last stage: the empty one at the end of
 # this file, which repeats it, is.
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS terraform
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS terraform
 
 ARG IMAGE_VENDOR="malpanez"
 
@@ -110,9 +112,9 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
       openssh-client \
       unzip \
     && GH_ARCH="$(dpkg --print-architecture)" \
-    && curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${GH_ARCH}.deb" \
+    && curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${GH_ARCH}.deb" \
       -o "/tmp/gh_${GH_VERSION}_linux_${GH_ARCH}.deb" \
-    && curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_checksums.txt" \
+    && curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_checksums.txt" \
       -o /tmp/gh_checksums.txt \
     && echo "$(grep -E " gh_${GH_VERSION}_linux_${GH_ARCH}\.deb\$" /tmp/gh_checksums.txt | cut -d' ' -f1)  /tmp/gh_${GH_VERSION}_linux_${GH_ARCH}.deb" | sha256sum -c - \
     && dpkg -i "/tmp/gh_${GH_VERSION}_linux_${GH_ARCH}.deb" \
@@ -141,9 +143,9 @@ RUN set -eux; \
       arm64) UV_ARCH="aarch64-unknown-linux-musl" ;; \
       *) printf 'Unsupported arch: %s\n' "$(dpkg --print-architecture)" >&2; exit 1 ;; \
     esac; \
-    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-${UV_ARCH}.tar.gz" \
+    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-${UV_ARCH}.tar.gz" \
       -o "/tmp/uv-${UV_ARCH}.tar.gz"; \
-    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-${UV_ARCH}.tar.gz.sha256" \
+    curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-${UV_ARCH}.tar.gz.sha256" \
       -o "/tmp/uv-${UV_ARCH}.tar.gz.sha256"; \
     echo "$(cut -d' ' -f1 "/tmp/uv-${UV_ARCH}.tar.gz.sha256")  /tmp/uv-${UV_ARCH}.tar.gz" | sha256sum -c -; \
     tar -xzf "/tmp/uv-${UV_ARCH}.tar.gz" -C /tmp; \

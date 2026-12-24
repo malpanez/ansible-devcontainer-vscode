@@ -1187,6 +1187,7 @@ def test_python_filter_covers_what_the_unit_tests_read() -> None:
         "devcontainers/**/devcontainer*.json",
         "devcontainers/scripts/install-aws-cli.sh",
         "examples/*/.devcontainer/*.json",
+        "renovate.json",
     ):
         assert expected in patterns, expected
 

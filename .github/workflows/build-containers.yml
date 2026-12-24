@@ -238,7 +238,7 @@ jobs:
 
       - name: Scan with Grype
         id: grype_scan
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439  # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
         continue-on-error: true
         env:
           GRYPE_CONFIG: ${{ github.workspace }}/.grype.yaml
@@ -291,7 +291,7 @@ jobs:
       - name: Scan arm64 with Grype
         id: grype_scan_arm64
         if: always() && steps.arm64.outputs.ref != ''
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439  # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
         continue-on-error: true
         env:
           GRYPE_CONFIG: ${{ github.workspace }}/.grype.yaml
@@ -384,7 +384,7 @@ jobs:
           push-to-registry: true
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532  # v4.1.3
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
 
       - name: Sign image
         env:
@@ -586,7 +586,7 @@ jobs:
 
       - name: Scan base image with Grype
         id: grype_base
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439  # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
         continue-on-error: true
         env:
           GRYPE_CONFIG: ${{ github.workspace }}/.grype.yaml
@@ -644,7 +644,7 @@ jobs:
       - name: Scan base image (arm64) with Grype
         id: grype_base_arm64
         if: always() && steps.arm64.outputs.ref != ''
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439  # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
         continue-on-error: true
         env:
           GRYPE_CONFIG: ${{ github.workspace }}/.grype.yaml
@@ -704,7 +704,7 @@ jobs:
 
       - name: Install cosign
         if: steps.findings.outputs.count == '0'
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532  # v4.1.3
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
 
       - name: Sign image
         if: steps.findings.outputs.count == '0'
@@ -981,7 +981,7 @@ jobs:
 
       - name: Scan ${{ matrix.stack }}${{ matrix.variant }} with Grype
         id: grype_scan
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439  # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
         continue-on-error: true
         env:
           GRYPE_CONFIG: ${{ github.workspace }}/.grype.yaml
@@ -1034,7 +1034,7 @@ jobs:
       - name: Scan ${{ matrix.stack }}${{ matrix.variant }} (arm64) with Grype
         id: grype_scan_arm64
         if: always() && steps.arm64.outputs.ref != ''
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439  # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
         continue-on-error: true
         env:
           GRYPE_CONFIG: ${{ github.workspace }}/.grype.yaml
@@ -1127,7 +1127,7 @@ jobs:
           push-to-registry: true
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532  # v4.1.3
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
 
       - name: Sign image
         env:

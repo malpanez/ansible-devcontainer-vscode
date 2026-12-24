@@ -16,23 +16,24 @@ def _rules(vulnerability: str) -> list[dict[str, Any]]:
     ]
 
 
-def test_the_compress_exception_lapses_when_either_binary_changes() -> None:
-    # grype ANDs a rule's conditions and compares the version for equality
-    # (grype/match/ignore.go at v0.118.0), so a rule that names the embedded
-    # version stops matching when Renovate moves the tool: the gate asks
-    # again. The versions are the ones grype printed for #636's candidates.
-    rules = _rules("GO-2026-6865")
-
-    assert {
-        (rule["package"]["location"], rule["package"]["version"]) for rule in rules
-    } == {
-        ("/usr/local/bin/terraform", "v1.19.1"),
-        ("/usr/local/bin/terragrunt", "v1.19.2"),
-    }
-    for rule in rules:
-        assert set(rule) == {"vulnerability", "package"}
-        assert set(rule["package"]) == {"name", "version", "location"}
-        assert rule["package"]["name"] == "github.com/klauspost/compress"
+def test_the_compress_exception_covers_only_the_terragrunt_that_embeds_it() -> None:
+    # grype ANDs a rule's conditions, compares the version for equality and,
+    # without include-aliases, compares the ID with the one it reports
+    # (grype/match/ignore.go at v0.118.0). It reports the GHSA ID, so a rule
+    # that names GO-2026-6865 does not match it. The rule lapses when Renovate
+    # moves terragrunt: the gate asks again. The version is the one grype
+    # printed for #717's candidate.
+    assert _rules("GO-2026-6865") == []
+    assert _rules("GHSA-fpmh-frq8-7rj8") == [
+        {
+            "vulnerability": "GHSA-fpmh-frq8-7rj8",
+            "package": {
+                "name": "github.com/klauspost/compress",
+                "version": "v1.20.1",
+                "location": "/usr/local/bin/terragrunt",
+            },
+        }
+    ]
 
 
 def test_the_cpython_fips_exception_covers_only_3_14_10() -> None:

@@ -1,6 +1,6 @@
 {
   "name": "Ansible Dev Container (AWS)",
-  "image": "ghcr.io/malpanez/devcontainer-ansible-aws:v2.3.3@sha256:af9e396badd97eae508e48126b7f23042aadabe4362309dcc09a8c3b5b123528",
+  "image": "ghcr.io/malpanez/devcontainer-ansible-aws:v2.3.4@sha256:f6163f31c8be1dc2e2435b78c131a2ec263af11bdce7730827f4029c03c030b3",
   // This template starts with no AWS credentials. It does not mount the host's
   // ~/.aws, so it starts on a machine that has none and the container cannot
   // read or change the host's credentials. Log in inside the container with

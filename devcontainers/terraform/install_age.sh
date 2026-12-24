@@ -21,7 +21,9 @@ esac
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 \
+# --retry-all-errors: GitHub release downloads intermittently return 618 (jwt:expired),
+# which plain --retry does not retry; each retry asks github.com for a fresh token.
+curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors \
   "https://github.com/FiloSottile/age/releases/download/v${VERSION}/age-v${VERSION}-linux-${ARCH}.tar.gz" \
   -o "$TMP/age.tar.gz"
 
