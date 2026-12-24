@@ -32,7 +32,7 @@ This guide helps you resolve common issues when using the devcontainer environme
    ```bash
    docker pull debian:trixie-slim
    docker pull python:3.14-slim-trixie
-   docker pull golang:1.27-alpine3.23
+   docker pull golang:1.27-alpine3.24
    ```
 
 3. **Check network connectivity**:

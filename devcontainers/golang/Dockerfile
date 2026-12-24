@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1.29
-# 1.27.4 taken at 3 days old, an owner-approved exception to the 14-day
-# release age (2026-11-19): it fixes eight high cgo build-time code
-# execution CVEs (CVE-2026-97033..97039, 97043) in 1.27.3, reachable in a
-# Go dev image whenever a third-party package is built.
-FROM golang:1.27.4-alpine3.23@sha256:f70850ef6ce341e8b6427f677049145d63c0b7ce002d4d7e3d464828b1b96dcd
+# docker-library dropped alpine3.23 before 1.27.5, and Renovate had not offered
+# the update: when a Go patch does not arrive, check which Alpine tags exist.
+# Tag taken at 13 days old, approved by the owner (2026-12-24): 1.27.5 fixes
+# four high vulnerabilities (CVE-2026-97044, 97047, 97048, 97050).
+FROM golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868
 
 # Upgrade every package the pinned base ships, not a named list. The FROM
 # digest freezes the Alpine package set at the moment it was cut, so every
@@ -85,8 +85,8 @@ RUN set -eux; \
 # The interpreter is the CPython version devcontainer-base runs, installed by
 # the pinned uv, which carries the sha256 of every Python build it can
 # install and refuses a download that does not match. Alpine's python3 would
-# be smaller, but it is 3.12, a different Python from every other image, and
-# it moves with apk instead of a pin.
+# be smaller, but its version follows the Alpine branch (3.12 on 3.23, 3.14 on
+# 3.24) and moves with apk instead of a pin.
 #
 # Then it is trimmed of what nothing here loads: libpython3.14.so* (the
 # python executable is linked statically) and Tcl/Tk with tkinter, idlelib
