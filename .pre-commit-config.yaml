@@ -103,7 +103,7 @@ repos:
   # the tree, Dockerfile.podman and .devcontainer/ included, at hadolint's
   # default failure threshold (info), stricter than the `error` the CI job used.
   - repo: https://github.com/AleksaC/hadolint-py
-    rev: 6e7504451511eaeb62a3e7f14d63b0296cbf86eb  # frozen: v2.15.1
+    rev: 8a53051b5623bd74fe751b7865ed9407f4d59911  # frozen: v2.16.1
     hooks:
       - id: hadolint
         name: Hadolint (Dockerfile Linter)
