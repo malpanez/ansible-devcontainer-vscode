@@ -84,6 +84,23 @@ It replaced Dependabot because this repo pins tool versions in Dockerfile
   `vulnerabilityAlerts.automerge` is set, because the ordinary automerge
   rule only matches patch/minor — a HIGH advisory once waited six days
   purely because its fix was a major. CI still gates the merge.
+- **Python packages wait 14 days, security fixes included.** Both
+  pyproject.toml files set `[tool.uv] exclude-newer = "14 days"`, so uv
+  ignores anything uploaded in the last 14 days, transitive packages too.
+  Renovate cannot see that: its security update either locks nothing, so
+  no PR appears, or fails with "filtered by exclude-newer". Do not count
+  on a PR as the alarm; watch the grype gate (high, fixable). To let an urgent fix in early:
+  1. Add the package and every package pinned with it (boto3 needs
+     botocore) to `[tool.uv] exclude-newer-package = { boto3 = false,
+     botocore = false }` in the pyproject.toml that locks it.
+  2. Run `uv lock --upgrade-package boto3 --upgrade-package botocore` with
+     the uv in `ARG UV_VERSION` (an entry alone changes nothing until uv
+     resolves again). Then run the `uv export` commands of
+     `.github/workflows/renovate-postprocess.yml` with that same uv: the
+     companion runs only on `renovate/` branches.
+  3. Once the version is 14 days old, remove the entry and run `uv lock` in
+     the same commit: the lock records the entry, so `--locked` fails until
+     then. Done earlier, that re-lock downgrades the package again.
 - **Dependabot must stay off.** Deleting `.github/dependabot.yml` only
   stops *version* updates; *security* updates are a separate
   repository-level toggle that will re-open PRs duplicating Renovate's.
@@ -301,7 +318,7 @@ gh run list --workflow token-health.yml --limit 1
 ```bash
 # Get latest digests
 docker manifest inspect python:3.14.10-slim-trixie | jq -r '.config.digest'
-docker manifest inspect golang:1.27.4-alpine3.23 | jq -r '.config.digest'
+docker manifest inspect golang:1.27.5-alpine3.24 | jq -r '.config.digest'
 ```
 
 #### 4. Documentation Review

@@ -48,7 +48,7 @@ env:
   # derives them from the Dockerfiles that ship them, so CI cannot drift from
   # the images. See scripts/derive-toolchain-versions.sh.
   # renovate: datasource=github-releases depName=astral-sh/uv
-  UV_VERSION: "0.13.9"
+  UV_VERSION: "0.13.14"
   # renovate: datasource=github-releases depName=GoogleContainerTools/container-structure-test
   CST_VERSION: v1.22.1
 
@@ -475,7 +475,7 @@ jobs:
           python-version: ${{ needs.changes.outputs.python_version }}
 
       - name: Install uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
@@ -546,7 +546,7 @@ jobs:
           python-version: ${{ needs.changes.outputs.python_version }}
 
       - name: Install uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
@@ -869,7 +869,7 @@ jobs:
 
       - name: Generate the SBOM of base
         if: ${{ !cancelled() && steps.sbom_image.outcome == 'success' }}
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c  # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
         with:
           image: ${{ env.IMAGE_REF }}
           # The upload step below names it: the action's own upload would add
@@ -1594,7 +1594,7 @@ jobs:
       - name: Scan image with Grype
         id: grype
         if: ${{ !cancelled() && steps.scan_image.outcome == 'success' }}
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439  # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6  # v7.4.3
         env:
           GRYPE_CONFIG: ${{ github.workspace }}/.grype.yaml
         with:
@@ -1655,7 +1655,7 @@ jobs:
 
       - name: Generate the SBOM of ${{ matrix.image }}
         if: ${{ !cancelled() && steps.sbom_image.outcome == 'success' }}
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c  # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
         with:
           image: ${{ env.IMAGE_REF }}
           # The upload step below names it: the action's own upload would add
@@ -2036,7 +2036,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
@@ -2088,7 +2088,7 @@ jobs:
           python-version: ${{ needs.changes.outputs.python_version }}
 
       - name: Install uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
@@ -2149,7 +2149,7 @@ jobs:
           python-version: ${{ needs.changes.outputs.python_version }}
 
       - name: Install uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
           enable-cache: true

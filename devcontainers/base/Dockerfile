@@ -21,7 +21,7 @@ ENV UV_INSTALL_DIR=/usr/local/bin
 ENV UV_LINK_MODE=copy
 ENV UV_COMPILE_BYTECODE=1
 # renovate: datasource=github-releases depName=astral-sh/uv
-ARG UV_VERSION=0.13.9
+ARG UV_VERSION=0.13.14
 
 # Common system packages used across Python-based stacks.
 # sudo is deliberately absent: it has had no rules since 1a62ea6, so it was a
@@ -65,7 +65,7 @@ RUN --mount=type=cache,target=/var/lib/apt/lists,id=apt-lists-${TARGETARCH},shar
 # (+40 MiB, over the ansible budget in #661). The .deb is checked against
 # the release's checksums file and depends only on git, installed above.
 # renovate: datasource=github-releases depName=cli/cli
-ARG GH_VERSION=2.104.0
+ARG GH_VERSION=2.106.1
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # --retry-all-errors: GitHub release downloads intermittently return 618 (jwt:expired),
 # which plain --retry does not retry; each retry asks github.com for a fresh token.
