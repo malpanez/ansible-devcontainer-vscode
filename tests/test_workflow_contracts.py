@@ -57,6 +57,10 @@ REQUIRED_CHECK_ALIASES = {
     "test-summary",
     "sbom-verification-success",
 }
+# ci.yml's job that main requires on top of those, and the condition both its
+# name and its if test.
+PROMOTION_CHECK_JOB = "promotion-success"
+INTO_MAIN = "github.event_name == 'pull_request' && github.base_ref == 'main'"
 # The aliases of the image jobs, and the jobs each one reports on.
 IMAGE_SUMMARIES = ("test-summary", "sbom-verification-success")
 IMAGE_SUMMARY_NEEDS = [
@@ -1168,7 +1172,9 @@ def test_ci_success_needs_every_job_but_the_aliases() -> None:
 
     assert {"devcontainer-state", "lint", "powershell-lint", "base", "image"} <= needs
     assert {*CANDIDATE_JOBS, "provenance"} <= needs
-    assert set(jobs) - needs - {"ci-success"} == REQUIRED_CHECK_ALIASES
+    assert set(jobs) - needs - {"ci-success", PROMOTION_CHECK_JOB} == (
+        REQUIRED_CHECK_ALIASES
+    )
 
 
 def test_python_filter_covers_what_the_unit_tests_read() -> None:
@@ -1423,6 +1429,57 @@ def test_required_check_has_one_producer_that_always_reports(
         config = _triggers(workflow)[event] or {}
         assert "paths" not in config, event
         assert "paths-ignore" not in config, event
+
+
+def test_only_a_pull_request_into_main_reports_promotion_success() -> None:
+    # GitHub matches a required check by name and commit, whatever the event,
+    # and a skipped one counts as passed: develop's push run shares the
+    # promotion's head, so it must never report this name, not even skipped.
+    job = _workflow("ci")["jobs"][PROMOTION_CHECK_JOB]
+
+    assert job["name"] == (
+        "${{ " + INTO_MAIN + " && 'Promotion Success'"
+        " || 'Promotion Success (not a promotion)' }}"
+    )
+    assert job["if"] == f"always() && {INTO_MAIN}"
+    assert set(job["needs"]) == {"ci-success", "candidate-tag"}
+    producers = [
+        (workflow_name, job_name)
+        for workflow_name, workflow in _all_workflows().items()
+        for job_name, job in workflow["jobs"].items()
+        if "Promotion Success" in str(job.get("name"))
+    ]
+    assert producers == [("ci", PROMOTION_CHECK_JOB)]
+
+
+def _promotion_success(ci: str, tag: str) -> subprocess.CompletedProcess[str]:
+    return _run_step(
+        "ci",
+        PROMOTION_CHECK_JOB,
+        "Check results",
+        {"CI_RESULT": ci, "TAG_RESULT": tag},
+    )
+
+
+def test_promotion_success_passes_once_the_candidates_are_tagged() -> None:
+    env = _step(_workflow("ci")["jobs"][PROMOTION_CHECK_JOB], "Check results")["env"]
+    assert env == {
+        "CI_RESULT": "${{ needs.ci-success.result }}",
+        "TAG_RESULT": "${{ needs.candidate-tag.result }}",
+    }
+
+    proc = _promotion_success("success", "success")
+
+    assert proc.returncode == 0, proc.stdout
+
+
+@pytest.mark.parametrize("bad", ["failure", "cancelled", "skipped", ""])
+def test_promotion_success_fails_on_anything_else(bad: str) -> None:
+    for ci, tag in ((bad, "success"), ("success", bad)):
+        proc = _promotion_success(ci, tag)
+
+        assert proc.returncode == 1, (ci, tag)
+        assert "::error::" in proc.stdout
 
 
 def test_quality_summary_aliases_lint() -> None:
