@@ -1,6 +1,6 @@
 {
   "name": "Terraform Dev Container (docker-socket)",
-  "image": "ghcr.io/malpanez/devcontainer-terraform:v2.3.4@sha256:6a640163e8083634f44f39ac262ac2847eca50fe70289ec54a38b83368dca7da",
+  "image": "ghcr.io/malpanez/devcontainer-terraform:v2.3.5@sha256:15c8ec939033fa6e2ccfa78427e7eb5b0f8464e3855ec6f504f2dd32f0a15dba",
   "features": {
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.1": {
       "moby": false

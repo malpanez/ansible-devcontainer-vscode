@@ -1,6 +1,6 @@
 {
   "name": "Terraform Project Development",
-  "image": "ghcr.io/malpanez/devcontainer-terraform-aws:v2.3.4@sha256:c54b339e021a46746abe8e6242223aa24ce4b104ad4403198e47067a4035977e",
+  "image": "ghcr.io/malpanez/devcontainer-terraform-aws:v2.3.5@sha256:84e3d4522a88998ef826014ee00d80d30d1e6b4b5f873de03936bc4a9d8589ee",
   "remoteUser": "vscode",
 
   "customizations": {
