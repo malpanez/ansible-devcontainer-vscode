@@ -176,7 +176,7 @@ and take its `Digest:` line.
 ```json
 {
   "name": "Ansible Development",
-  "image": "ghcr.io/malpanez/devcontainer-ansible:v2.3.4@sha256:9c3e110eb843e55ec2fa4f1e3cee91720dca15f1ec38fa2ed54b36d00a4fa378",
+  "image": "ghcr.io/malpanez/devcontainer-ansible:v2.3.5@sha256:eab460e0471e96329cec17fe934e5a4d2a958e679b87f0e1d4e02047c57898eb",
   "remoteUser": "vscode",
 
   "customizations": {
@@ -263,7 +263,7 @@ gh pr create
 ```json
 {
   "name": "Terraform AWS Security Module",
-  "image": "ghcr.io/malpanez/devcontainer-terraform:v2.3.4@sha256:6a640163e8083634f44f39ac262ac2847eca50fe70289ec54a38b83368dca7da",
+  "image": "ghcr.io/malpanez/devcontainer-terraform:v2.3.5@sha256:15c8ec939033fa6e2ccfa78427e7eb5b0f8464e3855ec6f504f2dd32f0a15dba",
 
   "customizations": {
     "vscode": {
