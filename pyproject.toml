@@ -75,6 +75,8 @@ devcontainer-tools = [
 
 [tool.uv]
 package = false
+# Renovate's 14-day minimumReleaseAge, enforced by uv: lockFileMaintenance skips it.
+exclude-newer = "14 days"
 
 [tool.setuptools]
 py-modules = []
