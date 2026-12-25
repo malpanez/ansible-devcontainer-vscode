@@ -100,7 +100,7 @@ execnet==2.1.2
     # via pytest-xdist
 executing==2.3.0
     # via stack-data
-filelock==4.5.0
+filelock==4.5.1
     # via
     #   ansible-lint
     #   python-discovery
@@ -345,7 +345,7 @@ urllib3==2.8.0
     #   botocore
     #   docker
     #   requests
-virtualenv==21.17.3
+virtualenv==21.17.4
     # via pre-commit
 vulture==2.16
 wcmatch==13.0
