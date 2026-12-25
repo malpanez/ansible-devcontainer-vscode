@@ -2301,6 +2301,35 @@ jobs:
 
           echo "✅ CI passed!"
 
+  # The check only main requires: this pull request's own run passed, with its
+  # candidates tested and tagged. CI Success cannot say that. GitHub matches a
+  # required check by name and commit, whatever the event, so the CI Success
+  # of develop's push run, which builds no image, satisfied #717 before any
+  # of its candidates was tested or tagged (2026-12-25). A skipped check counts as
+  # passed too, so outside a pull request into main this job is skipped under
+  # another name. Unlike CI Success it does not accept a skipped Candidate
+  # tag: provenance refuses the merge commit of a promotion without one.
+  promotion-success:
+    name: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && 'Promotion Success' || 'Promotion Success (not a promotion)' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    needs: [ci-success, candidate-tag]
+    if: always() && github.event_name == 'pull_request' && github.base_ref == 'main'
+    steps:
+      - name: Check results
+        env:
+          CI_RESULT: ${{ needs.ci-success.result }}
+          TAG_RESULT: ${{ needs.candidate-tag.result }}
+        run: |
+          set -euo pipefail
+          if [ "${CI_RESULT}" != "success" ] || [ "${TAG_RESULT}" != "success" ]; then
+            echo "::error::CI Success: ${CI_RESULT:-no result}; Candidate tag: ${TAG_RESULT:-no result}. Both must be success."
+            exit 1
+          fi
+          echo "✅ This promotion's candidates are tested and tagged"
+
   # TEMPORARY ALIAS for branch protection. Develop and main require a check
   # named "Quality Summary", which quality.yml produced. That workflow is
   # gone: its lint is the Lint job above, and its radon, vulture and bandit

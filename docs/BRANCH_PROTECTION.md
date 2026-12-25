@@ -45,6 +45,16 @@ Navigate to: **Settings → Branches → Edit rule**
 - `SBOM Verification Success` (from `ci.yml`, a temporary alias of its image jobs)
 - `Quality Summary` (from `ci.yml`, a temporary alias of its Lint job)
 - `Test Summary` (from `ci.yml`, a temporary alias of its image jobs)
+- `Promotion Success` (from `ci.yml`, only on pull requests into `main`; to be
+  required once a promotion has reported it)
+- `SonarCloud Code Analysis` (from the SonarCloud app)
+
+`Promotion Success` exists because GitHub matches a required check by name and
+commit, whatever event produced it. The push run of `develop` tests the same
+commit as the promotion and reports the other `ci.yml` names, but builds no
+image. On 2026-12-25 it let #717 merge before any of its candidate images was
+tested or tagged. No other event reports this name, not even as skipped, which GitHub
+counts as passed.
 
 `Guard Main Promotion Path` (from `enforce-promotion-path.yml`, on PRs whose
 base is `main`) and `GitGuardian Security Checks` report on these PRs but are
@@ -72,12 +82,13 @@ base is `main`) and `GitGuardian Security Checks` report on these PRs but are
 **Required status checks on `develop`:**
 
 - `CI Success` (from `ci.yml`)
+- `CodeQL Summary` (from `codeql.yml`)
 - `SBOM Verification Success` (from `ci.yml`, a temporary alias of its image jobs)
 - `Quality Summary` (from `ci.yml`, a temporary alias of its Lint job)
 - `Test Summary` (from `ci.yml`, a temporary alias of its image jobs)
+- `SonarCloud Code Analysis` (from the SonarCloud app)
 
-`develop` deliberately does **not** require `CodeQL Summary`; CodeQL still
-runs on every pull request into it. `Guard Develop Intake` (from
+`Guard Develop Intake` (from
 `enforce-promotion-path.yml`) also reports here without being required.
 
 ---
@@ -132,7 +143,7 @@ gh api repos/:owner/:repo/branches/develop/protection
 ```bash
 gh api repos/:owner/:repo/branches/main/protection \
   --method PUT \
-  --field required_status_checks='{"strict":false,"contexts":["CI Success","CodeQL Summary","SBOM Verification Success","Quality Summary","Test Summary"]}' \
+  --field required_status_checks='{"strict":false,"contexts":["CI Success","CodeQL Summary","SBOM Verification Success","Quality Summary","Test Summary","Promotion Success","SonarCloud Code Analysis"]}' \
   --field enforce_admins=true \
   --field required_pull_request_reviews='{"dismiss_stale_reviews":true,"require_code_owner_reviews":true,"required_approving_review_count":1}' \
   --field restrictions=null \
@@ -147,7 +158,7 @@ gh api repos/:owner/:repo/branches/main/protection \
 ```bash
 gh api repos/:owner/:repo/branches/develop/protection \
   --method PUT \
-  --field required_status_checks='{"strict":false,"contexts":["CI Success","SBOM Verification Success","Quality Summary","Test Summary"]}' \
+  --field required_status_checks='{"strict":false,"contexts":["CI Success","CodeQL Summary","SBOM Verification Success","Quality Summary","Test Summary","SonarCloud Code Analysis"]}' \
   --field enforce_admins=false \
   --field required_pull_request_reviews=null \
   --field restrictions=null \

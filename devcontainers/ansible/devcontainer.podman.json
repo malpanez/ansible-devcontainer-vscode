@@ -1,6 +1,6 @@
 {
   "name": "Ansible Dev Container (Podman + Execution Environments)",
-  "image": "ghcr.io/malpanez/devcontainer-ansible-podman:v2.3.4@sha256:12a7e8cd53bec0510c479a5e5c385e795b5d1571f82ccb94bfce4ec2181cf09f",
+  "image": "ghcr.io/malpanez/devcontainer-ansible-podman:v2.3.5@sha256:6255e3444d33272c3a0148895d8d7687b62e18e35b347a3dd7400a141b265327",
   "runArgs": [
     "--init",
     "--security-opt=seccomp=unconfined",

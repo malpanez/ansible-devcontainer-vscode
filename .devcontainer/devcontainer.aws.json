@@ -1,6 +1,6 @@
 {
   "name": "Terraform Dev Container (AWS)",
-  "image": "ghcr.io/malpanez/devcontainer-terraform-aws:v2.3.4@sha256:c54b339e021a46746abe8e6242223aa24ce4b104ad4403198e47067a4035977e",
+  "image": "ghcr.io/malpanez/devcontainer-terraform-aws:v2.3.5@sha256:84e3d4522a88998ef826014ee00d80d30d1e6b4b5f873de03936bc4a9d8589ee",
   // This template starts with no AWS credentials. It does not mount the host's
   // ~/.aws, so it starts on a machine that has none and the container cannot
   // read or change the host's credentials. Log in inside the container with
