@@ -13,7 +13,7 @@ ARG AGE_VERSION=1.4.0
 # renovate: datasource=github-releases depName=astral-sh/uv
 ARG UV_VERSION=0.13.14
 # renovate: datasource=github-releases depName=cli/cli
-ARG GH_VERSION=2.106.1
+ARG GH_VERSION=2.107.0
 
 FROM --platform=$BUILDPLATFORM debian:${DEBIAN_VERSION}@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS fetch
 ARG TARGETARCH
