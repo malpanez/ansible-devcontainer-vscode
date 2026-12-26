@@ -45,10 +45,10 @@ Proposed: a **template-only pilot for Terraform**. It uses Docker Compose with t
 | Egress | The agent is only on an `internal: true` network whose IPv4 and IPv6 gateway modes are `isolated`. Without `isolated`, the agent can reach services listening on the host ([Docker docs][gateway]). A proxy container is the only way out and allows `CONNECT` to listed hostnames on port 443 only |
 | Proxy image | Pinned by version and digest, at least 14 days old. The software is chosen in the pilot |
 | Privileges | User `vscode`, `cap_drop: ALL`, `no-new-privileges`, no Docker socket, no added capabilities |
-| Allowlist | Mounted in the proxy container only |
+| Allowlist | The proxy reads its own read-only mount. The agent can see the source under `.devcontainer/` but cannot change it or reach the proxy's copy |
 | Control files | The Compose file, Dockerfile and allowlist source are in `.devcontainer/`. It is mounted read-only in the agent container, because an edit there would take effect on the next rebuild |
 | Credentials | None from the host. Claude Code logs in inside the container |
-| State | `~/.claude` and caches in volumes named with `${devcontainerId}` or an equivalent, so projects do not share them |
+| State | `~/.claude` and caches in volumes named with `${devcontainerId}`, so projects do not share them. The variable works in `mounts` in `devcontainer.json`, not in the Compose file, so the strict mode starts the container with the Dev Container CLI |
 | Workspace | A dedicated clone, not the developer's main checkout |
 | Permission prompts | On by default. Skipping them is the user's explicit choice |
 
@@ -81,6 +81,7 @@ It reduces exfiltration. It does not prevent it:
 - an allowed host that accepts uploads is a way out. `github.com` and `api.anthropic.com` both accept them with an attacker's own credentials;
 - the proxy does not decrypt TLS, so it cannot see what is sent to an allowed host, or which site is requested on a host that serves many;
 - the agent's own login is readable by anything that runs as `vscode`;
+- the clone's `.git/config`, `.git/hooks/` and `.vscode/` stay writable. Do not run Git or open tasks in that clone on the host. Fetch from it into another checkout and review there;
 - containers share the host's kernel. Untrusted code belongs in a VM;
 - **attaching VS Code can bring the Git credentials and SSH agent back.** The documentation page describes no switch. The extension (0.491.0) does have the user settings `dev.containers.copyGitConfig`, `dev.containers.gitCredentialHelperConfigLocation` (accepts `none`), `dev.containers.dockerCredentialHelper`, `dev.containers.mountWaylandSocket` and `dev.containers.forwardWSLServices`. A template cannot set them for the user: their scope is the machine or the application. No setting specific to the SSH agent was found. Until they are tested, the strict mode is to run the agent from a terminal with no SSH agent and no editor attached.
 
@@ -132,16 +133,16 @@ Run on a temporary VM or in CI, on amd64 and arm64. Each control has a case that
 
 | Control | Must work | Must be refused |
 | --- | --- | --- |
-| Egress | `terraform init` through the proxy | `https://example.com` through the proxy; any direct connection with the proxy variables unset; `CONNECT` to an allowed host on port 22; `CONNECT` to an IP address |
+| Egress | `terraform init` through the proxy | `https://example.com` through the proxy; any direct connection with the proxy variables unset; `CONNECT` to an allowed host on port 22; `CONNECT` to an IP address; plain HTTP to an allowed host |
 | DNS | Internal service names | Resolving an external name from the agent container |
-| Host and LAN | - | Connecting to a listener on the host's gateway address or on the LAN |
+| Host and LAN | - | Connecting to a listener bound to `0.0.0.0` on the host, through the subnet's first address, `host.docker.internal` and the host's LAN address |
 | Control files | The proxy reads the allowlist | The agent writing anything under `.devcontainer/`, or changing the proxy's running copy |
 | Privileges | Normal work as `vscode` | `CapBnd` other than zero or `NoNewPrivs` other than 1 in `/proc/self/status`; finding a Docker socket |
-| Credentials | Claude Code login survives a rebuild | `ssh-add -l`, `git credential fill`, `gpg -K`, `~/.gitconfig` or `~/.docker/config.json` exposing anything from the host, from a terminal, with VS Code attached and with Zed attached |
-| Install | The pinned version runs | A build with a wrong SHA-256; a background update; `claude update` |
-| State | Volumes survive a rebuild | A second project seeing the first one's volumes |
+| Credentials | Claude Code login survives a rebuild | `ssh-add -l`, `git credential fill`, `~/.gitconfig` or `~/.docker/config.json` exposing anything from the host, from a terminal with no editor attached |
+| Install | The pinned version runs | A build with a wrong SHA-256; a background update and `claude update`, both with `downloads.claude.ai` temporarily allowed, so that `DISABLE_UPDATES` is what refuses them |
+| State | Volumes survive a rebuild | A second project in a folder with the same name seeing the first one's volumes |
 
-For the credentials check, the host must have an SSH agent with a test key, a credential helper with a test token, a test GPG key and a Docker login. For the host check, it must have a listener running. Repeat the egress check with each editor attached, since an editor may offer its own way out, such as opening URLs on the host.
+For the credentials check, the host must have an SSH agent with a test key, a credential helper with a test token and a Docker login. Run it again with VS Code and with Zed attached and record the result: a leak there is documented as a limit, and the strict mode stays terminal-only. The Terraform image has no `gnupg`, so a GPG check belongs to a later Ansible variant. For the host check, it must have a listener running. Repeat the egress check with each editor attached, since an editor may offer its own way out, such as opening URLs on the host.
 
 Before accepting the variant, run these checks against today's Terraform template too. It must fail the egress, DNS, host, control files, privileges, credentials and state checks, or the test proves nothing. For credentials, that means with VS Code attached.
 
@@ -160,6 +161,8 @@ Before accepting the variant, run these checks against today's Terraform templat
 - That Zed opens this Compose setup. Its source has Compose support, but it was not run.
 - That Zed on Windows opens a dev container for a repository inside WSL. Its dev container docs do not mention WSL.
 - That Zed forwards no host credentials, and that its extensions, which also install on the local Zed, are acceptable.
+- That the Dev Container CLI, VS Code and Zed apply `mounts` and `${devcontainerId}` to a Compose setup.
+- That editors can attach to a container with `cap_drop: ALL`.
 - Podman support.
 - Claude Code's redistribution terms.
 - Every host the tools need; the allowlist above is a starting point.

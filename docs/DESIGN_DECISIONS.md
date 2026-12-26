@@ -39,7 +39,7 @@ Some variants isolate less:
 
 - `docker-socket` gives the container control of the host's Docker daemon, which is equivalent to root on the host.
 - `dind` runs with `--privileged`.
-- `podman-host` runs with `--privileged` and as `root`. Rootless Podman maps that to your own user, so the agent can do what you can do on the host.
+- `podman-host` runs with `--privileged` and as `root`. Rootless Podman maps that to your own user, so treat the agent as having your own access to the host.
 - `podman` turns off seccomp, AppArmor, and SELinux separation, unmasks system paths, and adds `/dev/fuse` and `/dev/net/tun`.
 
 Do not run an agent without permission prompts in `docker-socket`, `dind`, or `podman-host`. In the others, do it only with a repository you trust, no production credentials, no SSH agent running on the host, and no host Git credentials. For the last one, the extension has the setting `dev.containers.gitCredentialHelperConfigLocation`, which accepts `none`; its effect has not been tested here.
