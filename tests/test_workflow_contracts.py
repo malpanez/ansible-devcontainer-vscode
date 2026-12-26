@@ -1610,7 +1610,8 @@ TREE = "ab" * 20
 def _release_images() -> ModuleType:
     path = REPO_ROOT / "scripts" / "release-images.py"
     spec = importlib.util.spec_from_file_location("release_images_contract", path)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
@@ -2376,7 +2377,7 @@ def test_the_candidate_tag_step_runs_the_script() -> None:
     script = (REPO_ROOT / "scripts/tag-candidates.sh").read_text()
 
     assert "scripts/tag-candidates.sh" in _step(tag, "Tag the tested digests")["run"]
-    assert 'TAG="candidate-${TREE:0:12}"' in script
+    assert 'tag="candidate-${tree:0:12}"' in script
     assert "imagetools create --dry-run" in script
 
 

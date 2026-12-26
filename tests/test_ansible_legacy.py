@@ -103,7 +103,8 @@ def test_renovate_holds_the_legacy_ansible_core_below_2_17() -> None:
         )
     )
 
-    assert len(legacy) == 1 and len(root) == 1
+    assert len(legacy) == 1
+    assert len(root) == 1
     assert rules[legacy[0]]["allowedVersions"] == "<2.17"
     assert rules[legacy[0]]["matchDatasources"] == ["pypi"]
     # Later rules win: the legacy hold must come after the root one.
@@ -133,7 +134,8 @@ def test_legacy_python_is_a_3_12_pin_renovate_tracks_and_holds() -> None:
     assert len(managers) == 1
     pattern = managers[0]["matchStrings"][0].replace("(?<", "(?P<")
     found = re.findall(pattern, dockerfile)
-    assert len(found) == 1 and re.fullmatch(r"3\.12\.[0-9]+", found[0])
+    assert len(found) == 1
+    assert re.fullmatch(r"3\.12\.[0-9]+", found[0])
     assert managers[0]["depNameTemplate"] == "python"
     assert managers[0]["datasourceTemplate"] == "docker"
 
@@ -149,7 +151,8 @@ def test_legacy_python_is_a_3_12_pin_renovate_tracks_and_holds() -> None:
             r.get("groupName") == "python" and r.get("matchPackageNames") == ["python"]
         )
     )
-    assert len(hold) == 1 and len(python_group) == 1
+    assert len(hold) == 1
+    assert len(python_group) == 1
     assert re.match(rules[hold[0]]["allowedVersions"].strip("/"), "3.12.99")
     assert not re.match(rules[hold[0]]["allowedVersions"].strip("/"), "3.13.0")
     assert hold[0] > python_group[0]

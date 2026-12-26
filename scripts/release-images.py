@@ -175,7 +175,7 @@ def read_pins(root: Path, owner: str) -> tuple[set[tuple[str, str]], list[str]]:
         rel = path.relative_to(root)
         try:
             config = parser.load_jsonc(path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, ValueError) as exc:
+        except (OSError, ValueError) as exc:
             warnings.append(f"{rel}: cannot be parsed, so it is not scanned: {exc}")
             continue
         value = config.get("image") if isinstance(config, dict) else None

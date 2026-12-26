@@ -29,59 +29,59 @@ usage() {
 }
 
 planned_digest() {
-  local IMAGE="$1" DIGEST="$2" TAG="$3" SUM
-  SUM="$(docker buildx imagetools create --dry-run --tag "${IMAGE}:${TAG}" "${IMAGE}@${DIGEST}" \
+  local image="$1" digest="$2" tag="$3" sum
+  sum="$(docker buildx imagetools create --dry-run --tag "${image}:${tag}" "${image}@${digest}" \
     | head -c -1 | sha256sum)"
-  echo "sha256:${SUM%% *}"
+  echo "sha256:${sum%% *}"
 }
 
 resolved_digest() {
-  local IMAGE="$1" TAG="$2" SUM
-  SUM="$(docker buildx imagetools inspect --raw "${IMAGE}:${TAG}" | sha256sum)"
-  echo "sha256:${SUM%% *}"
+  local image="$1" tag="$2" sum
+  sum="$(docker buildx imagetools inspect --raw "${image}:${tag}" | sha256sum)"
+  echo "sha256:${sum%% *}"
 }
 
 main() {
-  local RECORD="$1" TREE TAG ROWS_TSV NAME DIGEST IMAGE PLANNED RESOLVED ROW
-  local -a ROWS=()
+  local record="$1" tree tag rows_tsv name digest image planned resolved row
+  local -a rows=()
 
-  TREE="$(jq -r '.tree // ""' "${RECORD}")"
-  if [[ ! "${TREE}" =~ ^[0-9a-f]{40}$ ]]; then
-    echo "tag-candidates: ${RECORD} names no tree ('${TREE}')" >&2
+  tree="$(jq -r '.tree // ""' "${record}")"
+  if [[ ! "${tree}" =~ ^[0-9a-f]{40}$ ]]; then
+    echo "tag-candidates: ${record} names no tree ('${tree}')" >&2
     usage
   fi
-  TAG="candidate-${TREE:0:12}"
-  ROWS_TSV="$(jq -r '.images | to_entries[] | [.key, .value] | @tsv' "${RECORD}")"
-  if [[ -z "${ROWS_TSV}" ]]; then
-    echo "No image was built in this run, so none is tagged ${TAG}."
+  tag="candidate-${tree:0:12}"
+  rows_tsv="$(jq -r '.images | to_entries[] | [.key, .value] | @tsv' "${record}")"
+  if [[ -z "${rows_tsv}" ]]; then
+    echo "No image was built in this run, so none is tagged ${tag}."
     return 0
   fi
-  mapfile -t ROWS <<<"${ROWS_TSV}"
+  mapfile -t rows <<<"${rows_tsv}"
 
-  for ROW in "${ROWS[@]}"; do
-    IFS=$'\t' read -r NAME DIGEST <<<"${ROW}"
-    IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER}/devcontainer-${NAME}"
-    PLANNED="$(planned_digest "${IMAGE}" "${DIGEST}" "${TAG}")"
-    if [[ "${PLANNED}" != "${DIGEST}" ]]; then
-      echo "::error::imagetools would tag a new index ${PLANNED} as ${IMAGE}:${TAG}, not the tested" \
-        "${DIGEST}; no tag was written."
+  for row in "${rows[@]}"; do
+    IFS=$'\t' read -r name digest <<<"${row}"
+    image="ghcr.io/${GITHUB_REPOSITORY_OWNER}/devcontainer-${name}"
+    planned="$(planned_digest "${image}" "${digest}" "${tag}")"
+    if [[ "${planned}" != "${digest}" ]]; then
+      echo "::error::imagetools would tag a new index ${planned} as ${image}:${tag}, not the tested" \
+        "${digest}; no tag was written."
       exit 1
     fi
   done
-  for ROW in "${ROWS[@]}"; do
-    IFS=$'\t' read -r NAME DIGEST <<<"${ROW}"
-    IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER}/devcontainer-${NAME}"
-    docker buildx imagetools create --tag "${IMAGE}:${TAG}" "${IMAGE}@${DIGEST}"
+  for row in "${rows[@]}"; do
+    IFS=$'\t' read -r name digest <<<"${row}"
+    image="ghcr.io/${GITHUB_REPOSITORY_OWNER}/devcontainer-${name}"
+    docker buildx imagetools create --tag "${image}:${tag}" "${image}@${digest}"
   done
-  for ROW in "${ROWS[@]}"; do
-    IFS=$'\t' read -r NAME DIGEST <<<"${ROW}"
-    IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER}/devcontainer-${NAME}"
-    RESOLVED="$(resolved_digest "${IMAGE}" "${TAG}")"
-    if [[ "${RESOLVED}" != "${DIGEST}" ]]; then
-      echo "::error::${IMAGE}:${TAG} resolves to ${RESOLVED}, not the tested ${DIGEST}."
+  for row in "${rows[@]}"; do
+    IFS=$'\t' read -r name digest <<<"${row}"
+    image="ghcr.io/${GITHUB_REPOSITORY_OWNER}/devcontainer-${name}"
+    resolved="$(resolved_digest "${image}" "${tag}")"
+    if [[ "${resolved}" != "${digest}" ]]; then
+      echo "::error::${image}:${tag} resolves to ${resolved}, not the tested ${digest}."
       exit 1
     fi
-    echo "${IMAGE}:${TAG} -> ${DIGEST}"
+    echo "${image}:${tag} -> ${digest}"
   done
 }
 
