@@ -30,7 +30,7 @@ Pull a pre-built infrastructure workspace from GHCR and start writing Terraform 
 - 🧪 **Quality gates baked in** – pre-commit hooks, `ansible-lint`, `yamllint`, Molecule/pytest harness, and GitHub Actions CI.
 - 🪪 **Template-driven pre-commit** – every image ships pre-commit and yamllint at the versions `uv.lock` pins, and `ensure-precommit` seeds the right hook config per stack.
 - 🔐 **Security conscious** – runs as non-root, gates every published image on a Grype scan, and keeps secrets out of the repo.
-- 🤖 **AI agent safe by design** – run Claude Code, Copilot, or any AI agent with full permissions inside the container. Worst case: a broken workspace, back to normal with `git reset` in seconds. Your host OS, credentials, and other projects are never at risk.
+- 🤖 **A smaller blast radius for AI agents** – run Claude Code, Copilot, or another agent as a non-root user in a container instead of directly on your host. This reduces risk; it is not a complete sandbox: the agent can still use whatever the container can reach, including the workspace, the network, and forwarded Git and SSH credentials. Read [what it does and does not protect](docs/DESIGN_DECISIONS.md#ai-agents-inside-devcontainers) before you skip permission prompts.
 - 📣 **Responsible disclosure** – see [`SECURITY.md`](SECURITY.md) for reporting guidelines and supply-chain expectations.
 - 🪟 **Windows bootstrap script** – run `scripts/bootstrap-windows.ps1` to enable WSL, configure proxies, and install Docker/VS Code with one command.
 
