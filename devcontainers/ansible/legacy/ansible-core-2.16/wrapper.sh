@@ -11,10 +11,10 @@ set -euo pipefail
 LEGACY_VENV=/opt/ansible-core-2.16/venv
 
 main() {
-  local TOOL="${0##*/}"
-  TOOL="${TOOL%-2.16}"
+  local tool="${0##*/}"
+  tool="${tool%-2.16}"
   export ANSIBLE_HOME="${ANSIBLE_HOME:-${HOME}/.ansible/core-2.16}"
-  exec "${LEGACY_VENV}/bin/${TOOL}" "$@"
+  exec "${LEGACY_VENV}/bin/${tool}" "$@"
 }
 
 main "$@"

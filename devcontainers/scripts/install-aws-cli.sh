@@ -23,19 +23,19 @@ AWS_CLI_SHA256_X86_64=392c068dbe744158b8d78b799d45ce2cab314718a59c52ca87f1a02335
 AWS_CLI_SHA256_AARCH64=823285d1dfb9ed0f1df8a5ac28591a58d574fbf4680df53d74452e9a44937557
 
 main() {
-  local DPKG_ARCH AWS_ARCH AWS_SHA256
-  DPKG_ARCH="$(dpkg --print-architecture)"
-  case "${DPKG_ARCH}" in
+  local dpkg_arch aws_arch aws_sha256
+  dpkg_arch="$(dpkg --print-architecture)"
+  case "${dpkg_arch}" in
     amd64)
-      AWS_ARCH="x86_64"
-      AWS_SHA256="${AWS_CLI_SHA256_X86_64}"
+      aws_arch="x86_64"
+      aws_sha256="${AWS_CLI_SHA256_X86_64}"
       ;;
     arm64)
-      AWS_ARCH="aarch64"
-      AWS_SHA256="${AWS_CLI_SHA256_AARCH64}"
+      aws_arch="aarch64"
+      aws_sha256="${AWS_CLI_SHA256_AARCH64}"
       ;;
     *)
-      printf 'Unsupported architecture: %s\n' "${DPKG_ARCH}" >&2
+      printf 'Unsupported architecture: %s\n' "${dpkg_arch}" >&2
       exit 1
       ;;
   esac
@@ -44,9 +44,9 @@ main() {
   trap 'rm -rf "${WORK}"' EXIT
 
   curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 \
-    "https://awscli.amazonaws.com/awscli-exe-linux-${AWS_ARCH}-${AWS_CLI_VERSION}.zip" \
+    "https://awscli.amazonaws.com/awscli-exe-linux-${aws_arch}-${AWS_CLI_VERSION}.zip" \
     -o "${WORK}/awscliv2.zip"
-  echo "${AWS_SHA256}  ${WORK}/awscliv2.zip" | sha256sum --check --strict -
+  echo "${aws_sha256}  ${WORK}/awscliv2.zip" | sha256sum --check --strict -
   unzip -q "${WORK}/awscliv2.zip" -d "${WORK}"
   "${WORK}/aws/install" --bin-dir /usr/local/bin --install-dir /usr/local/aws-cli
 }

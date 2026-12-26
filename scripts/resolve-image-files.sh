@@ -36,66 +36,66 @@ usage() {
 }
 
 main() {
-  local IMAGE="$1"
-  local DOCKERFILE CONFIGS TARGET="" BASE_FROM_RUN TEMPLATE CLI
+  local image="$1"
+  local dockerfile configs target="" base_from_run template cli
 
-  case "${IMAGE}" in
+  case "${image}" in
     ansible-podman)
-      DOCKERFILE=devcontainers/ansible/Dockerfile.podman
-      CONFIGS="ansible ansible-podman"
+      dockerfile=devcontainers/ansible/Dockerfile.podman
+      configs="ansible ansible-podman"
       ;;
     ansible-aws)
-      DOCKERFILE=devcontainers/ansible/Dockerfile
-      TARGET="${IMAGE}"
-      CONFIGS="ansible ansible-legacy ansible-aws"
+      dockerfile=devcontainers/ansible/Dockerfile
+      target="${image}"
+      configs="ansible ansible-legacy ansible-aws"
       ;;
     terraform-aws)
-      DOCKERFILE="devcontainers/${IMAGE%-aws}/Dockerfile"
-      TARGET="${IMAGE}"
-      CONFIGS="${IMAGE%-aws} ${IMAGE}"
+      dockerfile="devcontainers/${image%-aws}/Dockerfile"
+      target="${image}"
+      configs="${image%-aws} ${image}"
       ;;
     ansible)
-      DOCKERFILE=devcontainers/ansible/Dockerfile
-      CONFIGS="ansible ansible-legacy no-aws"
+      dockerfile=devcontainers/ansible/Dockerfile
+      configs="ansible ansible-legacy no-aws"
       ;;
     terraform)
-      DOCKERFILE="devcontainers/${IMAGE}/Dockerfile"
-      CONFIGS="${IMAGE} no-aws"
+      dockerfile="devcontainers/${image}/Dockerfile"
+      configs="${image} no-aws"
       ;;
     *)
-      DOCKERFILE="devcontainers/${IMAGE}/Dockerfile"
-      CONFIGS="${IMAGE}"
+      dockerfile="devcontainers/${image}/Dockerfile"
+      configs="${image}"
       ;;
   esac
-  case "${IMAGE}" in
+  case "${image}" in
     ansible|ansible-aws)
-      BASE_FROM_RUN=true
+      base_from_run=true
       ;;
     *)
-      BASE_FROM_RUN=false
+      base_from_run=false
       ;;
   esac
-  case "${IMAGE}" in
+  case "${image}" in
     ansible|terraform|golang|latex)
-      TEMPLATE=true
-      CLI=true
+      template=true
+      cli=true
       ;;
     ansible-podman)
-      TEMPLATE=false
-      CLI=true
+      template=false
+      cli=true
       ;;
     *)
-      TEMPLATE=false
-      CLI=false
+      template=false
+      cli=false
       ;;
   esac
   printf '%s\n' \
-    "dockerfile=${DOCKERFILE}" \
-    "target=${TARGET}" \
-    "configs=${CONFIGS}" \
-    "base_from_run=${BASE_FROM_RUN}" \
-    "template=${TEMPLATE}" \
-    "cli=${CLI}"
+    "dockerfile=${dockerfile}" \
+    "target=${target}" \
+    "configs=${configs}" \
+    "base_from_run=${base_from_run}" \
+    "template=${template}" \
+    "cli=${cli}"
 }
 
 if (($# != 1)) || [[ -z "$1" ]]; then

@@ -34,7 +34,7 @@
         "ansible.validation.lint.path": "/usr/local/bin/ansible-lint",
         "ansible.executionEnvironment.enabled": true,
         "ansible.executionEnvironment.containerEngine": "podman",
-        "ansible.executionEnvironment.image": "ghcr.io/ansible/community-ansible-dev-tools:v26.10.1@sha256:13c96bd005f156fb48ac9913545f3b56b265ba20824b0be7ef33fba1125c6b1d",
+        "ansible.executionEnvironment.image": "ghcr.io/ansible/community-ansible-dev-tools:v26.11.1@sha256:27fa715288df50a6b77e498848f2dbc156c55110f7fdcc50335963d61a79c84f",
         "ansible.executionEnvironment.pull.policy": "missing",
         "files.associations": {
           "*.yml": "ansible",
@@ -120,7 +120,7 @@
     "ANSIBLE_LOCAL_TEMP": "/workspace/.cache/ansible/tmp",
     "CONTAINER_ENGINE": "podman",
     "ANSIBLE_NAVIGATOR_CONTAINER_ENGINE": "podman",
-    "ANSIBLE_NAVIGATOR_EXECUTION_ENVIRONMENT_IMAGE": "ghcr.io/ansible/community-ansible-dev-tools:v26.10.1@sha256:13c96bd005f156fb48ac9913545f3b56b265ba20824b0be7ef33fba1125c6b1d"
+    "ANSIBLE_NAVIGATOR_EXECUTION_ENVIRONMENT_IMAGE": "ghcr.io/ansible/community-ansible-dev-tools:v26.11.1@sha256:27fa715288df50a6b77e498848f2dbc156c55110f7fdcc50335963d61a79c84f"
   },
   "remoteUser": "vscode",
   "postCreateCommand": [
