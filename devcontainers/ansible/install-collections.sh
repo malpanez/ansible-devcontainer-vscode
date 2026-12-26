@@ -25,51 +25,51 @@ usage() {
 # (curl exit 35), which plain --retry does not count as transient; it killed
 # a build on 2026-10-29. The sha256 check below still guards the result.
 download_verified() {
-  local NAME="$1" VERSION="$2" SHA256="$3" DEST_DIR="$4"
-  local ARTIFACT="${NAME/./-}-${VERSION}.tar.gz"
+  local name="$1" version="$2" sha256="$3" dest_dir="$4"
+  local artifact="${name/./-}-${version}.tar.gz"
   curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors \
-    "${GALAXY_ARTIFACTS}/${ARTIFACT}" -o "${DEST_DIR}/${ARTIFACT}"
-  echo "${SHA256}  ${DEST_DIR}/${ARTIFACT}" | sha256sum --check --strict -
+    "${GALAXY_ARTIFACTS}/${artifact}" -o "${dest_dir}/${artifact}"
+  echo "${sha256}  ${dest_dir}/${artifact}" | sha256sum --check --strict -
 }
 
 read_list() {
-  local LIST="$1" DEST_DIR="$2"
-  local NAME VERSION SHA256 EXTRA
-  while read -r NAME VERSION SHA256 EXTRA || [[ -n "${NAME}" ]]; do
-    case "${NAME}" in
+  local list="$1" dest_dir="$2"
+  local name version sha256 extra
+  while read -r name version sha256 extra || [[ -n "${name}" ]]; do
+    case "${name}" in
       '' | '#'*) continue ;;
       *) ;;
     esac
-    if [[ ! "${NAME}" =~ ^[a-z0-9_]+\.[a-z0-9_]+$ ]] \
-      || [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]] \
-      || [[ ! "${SHA256}" =~ ^[a-f0-9]{64}$ ]] \
-      || [[ -n "${EXTRA}" ]]; then
-      printf '%s: malformed line: %s %s %s %s\n' "${LIST}" "${NAME}" "${VERSION}" "${SHA256}" "${EXTRA}" >&2
+    if [[ ! "${name}" =~ ^[a-z0-9_]+\.[a-z0-9_]+$ ]] \
+      || [[ ! "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]] \
+      || [[ ! "${sha256}" =~ ^[a-f0-9]{64}$ ]] \
+      || [[ -n "${extra}" ]]; then
+      printf '%s: malformed line: %s %s %s %s\n' "${list}" "${name}" "${version}" "${sha256}" "${extra}" >&2
       exit 1
     fi
-    download_verified "${NAME}" "${VERSION}" "${SHA256}" "${DEST_DIR}"
-  done < "${LIST}"
+    download_verified "${name}" "${version}" "${sha256}" "${dest_dir}"
+  done < "${list}"
 }
 
 main() {
   [[ "$#" -ge 2 ]] || usage
-  local SITE="$1"
+  local site="$1"
   shift
-  [[ -d "${SITE}" ]] || { printf '%s is not a directory\n' "${SITE}" >&2; exit 1; }
+  [[ -d "${site}" ]] || { printf '%s is not a directory\n' "${site}" >&2; exit 1; }
 
   WORK="$(mktemp -d)"
   trap 'rm -rf "${WORK}"' EXIT
 
-  local LIST
-  for LIST in "$@"; do
-    read_list "${LIST}" "${WORK}"
+  local list
+  for list in "$@"; do
+    read_list "${list}" "${WORK}"
   done
 
-  local ARTIFACTS=("${WORK}"/*.tar.gz)
-  [[ -e "${ARTIFACTS[0]}" ]] || { echo "no collections listed in: $*" >&2; exit 1; }
+  local artifacts=("${WORK}"/*.tar.gz)
+  [[ -e "${artifacts[0]}" ]] || { echo "no collections listed in: $*" >&2; exit 1; }
 
-  ANSIBLE_COLLECTIONS_PATH="${SITE}" ansible-galaxy collection install \
-    --offline --collections-path "${SITE}" "${ARTIFACTS[@]}"
+  ANSIBLE_COLLECTIONS_PATH="${site}" ansible-galaxy collection install \
+    --offline --collections-path "${site}" "${artifacts[@]}"
 }
 
 main "$@"

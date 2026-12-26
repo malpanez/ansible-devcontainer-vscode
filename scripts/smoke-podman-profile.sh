@@ -92,11 +92,12 @@ run_attempt() {
 
 main() {
   local attempt
+  local image_ref="${1:-}"
 
-  if (($# != 1)) || [[ -z "$1" ]]; then
+  if (($# != 1)) || [[ -z "${image_ref}" ]]; then
     usage
   fi
-  IMAGE_REF="$1"
+  IMAGE_REF="${image_ref}"
   read_run_args
 
   for ((attempt = 1; attempt <= ATTEMPTS; attempt++)); do
