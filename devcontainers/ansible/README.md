@@ -73,7 +73,7 @@ In a repository of your own, copy the profile to `.devcontainer/devcontainer.jso
 - You explicitly want to share the host's Docker daemon
 
 **Characteristics:**
-- Uses `ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.1`, which
+- Uses `ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.3`, which
   installs the `docker` CLI and mounts `/var/run/docker.sock` from the host
 - **Grants root-equivalent access to the host.** Anything that runs in the
   container, a pre-commit hook or a Molecule scenario included, can start a
@@ -119,7 +119,7 @@ cp devcontainers/ansible/devcontainer.docker-socket.json .devcontainer/docker-so
 - Testing Docker-related Ansible modules in isolation
 
 **Characteristics:**
-- Uses `ghcr.io/devcontainers/features/docker-in-docker:4.1.3`
+- Uses `ghcr.io/devcontainers/features/docker-in-docker:4.1.4`
 - Runs `--privileged` (required for dind)
 - Runs the container as root (`containerUser`): the feature starts the daemon
   from the container's entrypoint, and the images carry no `sudo` for it to use.
@@ -702,7 +702,7 @@ They ensure consistent execution across development, CI, and production (AAP).
 version: 3
 images:
   base_image:
-    name: ghcr.io/ansible/community-ansible-dev-tools:v26.10.1@sha256:13c96bd005f156fb48ac9913545f3b56b265ba20824b0be7ef33fba1125c6b1d
+    name: ghcr.io/ansible/community-ansible-dev-tools:v26.11.1@sha256:27fa715288df50a6b77e498848f2dbc156c55110f7fdcc50335963d61a79c84f
 
 dependencies:
   galaxy: requirements.yml
@@ -829,7 +829,7 @@ Error pulling image: timeout
 
 1. **Pre-pull manually**:
 ```bash
-podman pull ghcr.io/ansible/community-ansible-dev-tools:v26.10.1@sha256:13c96bd005f156fb48ac9913545f3b56b265ba20824b0be7ef33fba1125c6b1d
+podman pull ghcr.io/ansible/community-ansible-dev-tools:v26.11.1@sha256:27fa715288df50a6b77e498848f2dbc156c55110f7fdcc50335963d61a79c84f
 ```
 
 2. **Use a mirror** (if behind corporate proxy):

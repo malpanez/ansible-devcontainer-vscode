@@ -188,7 +188,7 @@ if command -v ansible-navigator &> /dev/null; then
     # The image the template pins, and without one the same pin (a custom
     # manager in renovate.json moves it). ansible-navigator's own default is
     # the same image at :latest.
-    PINNED_EE="ghcr.io/ansible/community-ansible-dev-tools:v26.10.1@sha256:13c96bd005f156fb48ac9913545f3b56b265ba20824b0be7ef33fba1125c6b1d"
+    PINNED_EE="ghcr.io/ansible/community-ansible-dev-tools:v26.11.1@sha256:27fa715288df50a6b77e498848f2dbc156c55110f7fdcc50335963d61a79c84f"
     DEFAULT_EE="${ANSIBLE_NAVIGATOR_EXECUTION_ENVIRONMENT_IMAGE:-${PINNED_EE}}"
 
     if [[ "${1:-}" == "--ee" ]]; then

@@ -14,7 +14,7 @@ version: 3
 # https://docs.ansible.com/projects/dev-tools/container/
 images:
   base_image:
-    name: ghcr.io/ansible/community-ansible-dev-tools:v26.10.1@sha256:13c96bd005f156fb48ac9913545f3b56b265ba20824b0be7ef33fba1125c6b1d
+    name: ghcr.io/ansible/community-ansible-dev-tools:v26.11.1@sha256:27fa715288df50a6b77e498848f2dbc156c55110f7fdcc50335963d61a79c84f
 
 # Dependencies to install in the EE
 dependencies:
