@@ -21,7 +21,7 @@ setup: ## Initial setup - install all dependencies
 lint-deps: ## Install what the lint hooks need: the uv.lock environment and the image's pinned Ansible collections
 	@uv sync --locked --no-build
 	@rm -rf .cache/ansible-lint/collections && mkdir -p .cache/ansible-lint/collections
-	@uv run --locked --no-build bash devcontainers/ansible/install-collections.sh \
+	@uv run --locked --no-build bash scripts/install-lint-collections.sh \
 		.cache/ansible-lint/collections devcontainers/ansible/collections.txt
 
 .PHONY: lint
