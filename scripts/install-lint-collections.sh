@@ -9,9 +9,9 @@
 # collections, installed from artifacts checked against the same sha256 pins.
 # Its digest is the one the ansible template opens, which Renovate keeps.
 #
-# Only a failed download falls back. install-collections.sh ends with curl's
-# own status then, and with 1 or 2 for a wrong checksum, a malformed list or a
-# failed install: those must stay red. The image is refused when it does not
+# Only an outage falls back: install-collections.sh then ends with one of the
+# curl statuses listed in main. Anything else, such as a wrong checksum, a
+# certificate error or ansible-galaxy crashing, stays red. The image is refused when it does not
 # carry the exact versions listed, as when a pin is newer than the last release.
 set -euo pipefail
 
@@ -60,7 +60,8 @@ PY
 install_from_image() {
   local dest="$1" list="$2" image
   image="$(pinned_image)"
-  echo "::warning::Galaxy download failed; taking the lint collections from ${image}"
+  printf '%sGalaxy download failed; taking the lint collections from %s\n' \
+    "${GITHUB_ACTIONS:+::warning::}" "${image}" >&2
 
   WORK="$(mktemp -d)"
   trap 'rm -rf "${WORK}"' EXIT
@@ -69,7 +70,7 @@ install_from_image() {
     set -euo pipefail
     site="$(python3 -c "import sysconfig; print(sysconfig.get_path(\"purelib\"))")"
     tar -C "${site}" -cf - ansible_collections' \
-    | tar -C "${WORK}" -xf -
+    | tar -C "${WORK}" --no-same-owner -xf -
   check_versions "${WORK}" "${list}"
   mv "${WORK}/ansible_collections" "${dest}/"
 }
@@ -84,12 +85,14 @@ main() {
   bash "${INSTALLER}" "$1" "$2" || status=$?
   case "${status}" in
     0) return 0 ;;
-    1 | 2) exit "${status}" ;;
-    *) ;;
+    # DNS, connection, partial file, HTTP error, timeout, TLS connection,
+    # empty reply, receive failure, HTTP/2 stream.
+    6 | 7 | 18 | 22 | 28 | 35 | 52 | 56 | 92) ;;
+    *) exit "${status}" ;;
   esac
 
   if ! command -v docker >/dev/null; then
-    echo "Galaxy download failed, and there is no docker to take the collections from the published image" >&2
+    echo "Galaxy download failed, and docker is not installed to take the collections from the published image" >&2
     exit "${status}"
   fi
   install_from_image "$1" "$2"

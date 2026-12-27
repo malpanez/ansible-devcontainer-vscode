@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import tarfile
@@ -21,7 +22,8 @@ pytestmark = pytest.mark.unit
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "install-lint-collections.sh"
-TEMPLATE = ROOT / "devcontainers" / "ansible" / "devcontainer.json"
+INSTALLER = ROOT / "devcontainers" / "ansible" / "install-collections.sh"
+IMAGE = f"ghcr.io/example/devcontainer-ansible:v1.0.0@sha256:{'a' * 64}"
 PAYLOAD = b"artifact"
 SHA256 = hashlib.sha256(PAYLOAD).hexdigest()
 
@@ -47,6 +49,8 @@ def _run(
     curl: str,
     image: dict[str, str] | None,
     docker: bool = True,
+    galaxy: str = 'mkdir -p "$ANSIBLE_COLLECTIONS_PATH/ansible_collections/from_galaxy"',
+    template_image: str = IMAGE,
 ) -> tuple[subprocess.CompletedProcess[str], Path, str]:
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -59,10 +63,14 @@ def _run(
         assert found, tool
         (bin_dir / tool).symlink_to(found)
     _stub(bin_dir / "curl", curl)
-    _stub(
-        bin_dir / "ansible-galaxy",
-        'mkdir -p "$ANSIBLE_COLLECTIONS_PATH/ansible_collections/from_galaxy"',
-    )
+    _stub(bin_dir / "ansible-galaxy", galaxy)
+    script = tmp_path / "repo" / "scripts" / SCRIPT.name
+    ansible = tmp_path / "repo" / "devcontainers" / "ansible"
+    script.parent.mkdir(parents=True)
+    ansible.mkdir(parents=True)
+    shutil.copy(SCRIPT, script)
+    shutil.copy(INSTALLER, ansible / INSTALLER.name)
+    (ansible / "devcontainer.json").write_text(json.dumps({"image": template_image}))
     calls = tmp_path / "docker-calls"
     if docker:
         archive = tmp_path / "image.tar"
@@ -78,7 +86,7 @@ def _run(
     dest = tmp_path / "collections"
     dest.mkdir()
     result = subprocess.run(
-        ["bash", str(SCRIPT), str(dest), str(pins)],
+        ["bash", str(script), str(dest), str(pins)],
         env={"PATH": str(bin_dir), "TMPDIR": str(tmp_path)},
         capture_output=True,
         text=True,
@@ -106,11 +114,50 @@ def test_galaxy_down_takes_the_collections_from_the_pinned_image(
 
     assert result.returncode == 0, result.stderr
     assert (dest / "ansible_collections/ansible/posix/MANIFEST.json").is_file()
-    image = json.loads(TEMPLATE.read_text())["image"]
-    assert "@sha256:" in image
-    assert image in calls
-    assert "--network none" in calls
-    assert "::warning::" in result.stdout
+    assert f"--network none --entrypoint bash {IMAGE} -c" in calls
+    assert 'tar -C "${site}" -cf - ansible_collections' in calls
+    assert "Galaxy download failed" in result.stderr
+
+
+@pytest.mark.parametrize("status", [1, 4, 5, 99, 127, 250])
+def test_failing_ansible_galaxy_is_not_a_download_failure(
+    tmp_path: Path, status: int
+) -> None:
+    result, _, calls = _run(
+        tmp_path, DOWNLOAD_OK, {"ansible.posix": "2.2.2"}, galaxy=f"exit {status}"
+    )
+
+    assert result.returncode == status
+    assert calls == ""
+
+
+@pytest.mark.parametrize("status", [23, 60])
+def test_curl_errors_that_are_not_an_outage_stay_red(
+    tmp_path: Path, status: int
+) -> None:
+    result, _, calls = _run(tmp_path, f"exit {status}", {"ansible.posix": "2.2.2"})
+
+    assert result.returncode == status
+    assert calls == ""
+
+
+def test_image_not_pinned_by_digest_is_never_run(tmp_path: Path) -> None:
+    result, dest, calls = _run(
+        tmp_path,
+        DOWNLOAD_DOWN,
+        {"ansible.posix": "2.2.2"},
+        template_image="ghcr.io/example/devcontainer-ansible:v1.0.0",
+    )
+
+    assert result.returncode != 0
+    assert calls == ""
+    assert list(dest.iterdir()) == []
+
+
+def test_ansible_template_is_pinned_by_digest() -> None:
+    template = json.loads(INSTALLER.with_name("devcontainer.json").read_text())
+
+    assert re.fullmatch(r"\S+@sha256:[0-9a-f]{64}", template["image"])
 
 
 def test_bad_checksum_fails_and_never_falls_back(tmp_path: Path) -> None:
