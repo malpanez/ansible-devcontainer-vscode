@@ -181,8 +181,9 @@ git push
 # The uv.lock environment the yamllint, ansible-lint, ruff and
 # detect-secrets hooks run from, and the Ansible collections the ansible
 # images ship (ansible-lint runs offline against them). If Galaxy cannot be
-# downloaded from, they come out of the published ansible image, which needs
-# Docker and a release that already has the pinned versions
+# downloaded from, they come from alai.sh by their pinned sha256 and, failing
+# that, out of the published ansible image, which needs Docker and a release
+# that already has the pinned versions
 make lint-deps
 
 # Install hooks

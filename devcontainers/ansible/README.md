@@ -349,8 +349,10 @@ boto3/botocore.
 The exact versions are in [`collections.txt`](collections.txt), each with
 the sha256 of its Galaxy artifact. The build downloads every artifact,
 checks it against that hash and installs them all offline, so a bumped
-version without its hash fails the build. Renovate bumps the versions and
-the Renovate Post-Process workflow recomputes the hashes
+version without its hash fails the build. If Galaxy is down it fetches the
+same file from alai.sh, under the same hash. Renovate bumps the versions and
+the Renovate Post-Process workflow recomputes the hashes, after comparing
+each artifact with the version's Git tag
 (`scripts/refresh-collection-pins.py`).
 
 They live in `/usr/local/lib/python3.*/site-packages/ansible_collections`,

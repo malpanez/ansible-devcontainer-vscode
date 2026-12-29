@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Install the collections ansible-lint resolves modules against, from Galaxy
-# or, when Galaxy cannot be downloaded from, out of the published ansible image.
+# Install the collections ansible-lint resolves modules against, with
+# install-collections.sh (Galaxy, then alai.sh) or, when neither can be
+# downloaded from, out of the published ansible image.
 #
 #   install-lint-collections.sh <dest> <list>
 #
@@ -9,9 +10,9 @@
 # collections, installed from artifacts checked against the same sha256 pins.
 # Its digest is the one the ansible template opens, which Renovate keeps.
 #
-# Only an outage falls back: install-collections.sh then ends with one of the
-# curl statuses listed in main. Anything else, such as a wrong checksum, a
-# certificate error or ansible-galaxy crashing, stays red. The image is refused when it does not
+# Only an outage falls back to the image: install-collections.sh then ends with
+# one of the curl statuses listed in main. Anything else, such as a wrong
+# checksum or ansible-galaxy crashing, stays red. The image is refused when it does not
 # carry the exact versions listed, as when a pin is newer than the last release.
 set -euo pipefail
 
@@ -60,7 +61,7 @@ PY
 install_from_image() {
   local dest="$1" list="$2" image
   image="$(pinned_image)"
-  printf '%sGalaxy download failed; taking the lint collections from %s\n' \
+  printf '%sGalaxy and alai.sh downloads failed; taking the lint collections from %s\n' \
     "${GITHUB_ACTIONS:+::warning::}" "${image}" >&2
 
   WORK="$(mktemp -d)"
@@ -92,7 +93,7 @@ main() {
   esac
 
   if ! command -v docker >/dev/null; then
-    echo "Galaxy download failed, and docker is not installed to take the collections from the published image" >&2
+    echo "Galaxy and alai.sh downloads failed, and docker is not installed to take the collections from the published image" >&2
     exit "${status}"
   fi
   install_from_image "$1" "$2"

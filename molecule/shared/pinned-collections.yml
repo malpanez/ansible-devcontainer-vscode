@@ -1,0 +1,35 @@
+---
+# Hands the role under test the collections devcontainers/ansible/collections.txt
+# pins, as local tarballs checked against their sha256. The scenarios used to let
+# the role install unpinned ranges from Galaxy, inside the container: CI took
+# whatever was newest that day, and failed whenever Galaxy was down.
+- name: Download the pinned collections, checksum-verified
+  ansible.builtin.command:
+    argv:
+      - bash
+      - "{{ playbook_dir }}/../../devcontainers/ansible/install-collections.sh"
+      - --download
+      - "{{ pinned_collections_cache }}"
+      - "{{ playbook_dir }}/../../devcontainers/ansible/collections.txt"
+  delegate_to: localhost
+  become: false
+  changed_when: false
+
+- name: Copy the pinned collections
+  ansible.builtin.copy:
+    src: "{{ pinned_collections_cache }}/"
+    dest: /workspace/collection-artifacts/
+    mode: "0644"
+    directory_mode: "0755"
+
+- name: Write the collection requirements that point at them
+  ansible.builtin.copy:
+    dest: /workspace/requirements.yml
+    content: |
+      ---
+      collections:
+      {% for artifact in query('ansible.builtin.fileglob', pinned_collections_cache ~ '/*.tar.gz') | sort %}
+        - name: /workspace/collection-artifacts/{{ artifact | basename }}
+          type: file
+      {% endfor %}
+    mode: "0644"
