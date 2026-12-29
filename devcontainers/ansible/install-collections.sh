@@ -37,7 +37,7 @@ usage() {
 # a build on 2026-10-29. The sha256 check in download_verified still guards the
 # result.
 fetch() {
-  curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors \
+  curl --proto '=https' --tlsv1.2 -fsSL --connect-timeout 20 --retry 5 --retry-delay 2 --retry-max-time 120 --retry-all-errors \
     "$1" -o "$2"
 }
 

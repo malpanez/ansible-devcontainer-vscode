@@ -116,7 +116,7 @@ def test_galaxy_down_takes_the_collections_from_the_pinned_image(
     assert (dest / "ansible_collections/ansible/posix/MANIFEST.json").is_file()
     assert f"--network none --entrypoint bash {IMAGE} -c" in calls
     assert 'tar -C "${site}" -cf - ansible_collections' in calls
-    assert "Galaxy download failed" in result.stderr
+    assert "Galaxy and alai.sh downloads failed" in result.stderr
 
 
 @pytest.mark.parametrize("status", [1, 4, 5, 99, 127, 250])

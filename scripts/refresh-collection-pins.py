@@ -35,6 +35,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LISTS_GLOB = "devcontainers/ansible/collections*.txt"
@@ -78,58 +79,96 @@ def http_get(url: str, attempts: int = 4) -> bytes:
     raise RuntimeError("unreachable")
 
 
-def compare_with_git(version: str, artifact: bytes, repository: str) -> None:
-    with tempfile.TemporaryDirectory() as scratch:
-        tree = Path(scratch) / "tree"
-        # No system or user configuration, so no hook, filter or line-ending
-        # setting of the machine changes what is checked out.
-        clone = subprocess.run(
-            ["git", "clone", "--quiet", "--depth", "1", "--branch", version]
-            + [repository, str(tree)],
-            env={
-                "PATH": os.environ["PATH"],
-                "HOME": scratch,
-                "GIT_CONFIG_NOSYSTEM": "1",
-                "GIT_TERMINAL_PROMPT": "0",
-            },
-            capture_output=True,
-            text=True,
-            check=False,
+def check_manifests(name: str, version: str, archive: tarfile.TarFile) -> None:
+    """ansible-galaxy installs what these two files say, and Git has neither."""
+
+    def load(path: str) -> dict[str, Any]:
+        stream = archive.extractfile(path)
+        if stream is None:
+            raise RuntimeError(f"{name} {version}: {path} is not a regular file")
+        loaded: dict[str, Any] = json.load(stream)
+        return loaded
+
+    info = load("MANIFEST.json")["collection_info"]
+    found = f"{info['namespace']}.{info['name']} {info['version']}"
+    if found != f"{name} {version}":
+        raise RuntimeError(f"{name} {version}: the artifact says it is {found}")
+
+    members = {m.name: m for m in archive if not m.isdir() and m.name not in GENERATED}
+    listed = {e["name"] for e in load("FILES.json")["files"] if e["ftype"] == "file"}
+    # A link to a directory is listed as a directory.
+    unlisted = {n for n in members.keys() - listed if not members[n].issym()}
+    wrong = sorted(unlisted | (listed - members.keys()))
+    if wrong or not listed:
+        raise RuntimeError(
+            f"{name} {version}: FILES.json does not list what the artifact holds: "
+            + ", ".join(wrong[:10])
         )
-        if clone.returncode != 0:
+
+
+def checkout_tag(version: str, repository: str, scratch: str) -> Path:
+    tree = Path(scratch) / "tree"
+    # No system or user configuration, so no hook, filter or line-ending
+    # setting of the machine changes what is checked out.
+    env = {
+        "PATH": os.environ["PATH"],
+        "HOME": scratch,
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_TERMINAL_PROMPT": "0",
+    }
+    # The full ref: `git clone --branch X` takes a branch X over a tag X.
+    ref = f"refs/tags/{version}"
+    for command in (
+        ["git", "init", "--quiet", str(tree)],
+        ["git", "-C", str(tree), "fetch", "--quiet", "--depth", "1"]
+        + [repository, f"{ref}:{ref}"],
+        ["git", "-C", str(tree), "checkout", "--quiet", ref],
+    ):
+        done = subprocess.run(
+            command, env=env, capture_output=True, text=True, check=False
+        )
+        if done.returncode != 0:
             raise RuntimeError(
-                f"{repository}: no tag {version} to compare with: {clone.stderr.strip()}"
+                f"{repository}: no tag {version} to compare with: {done.stderr.strip()}"
             )
-        listed = subprocess.run(
+    return tree
+
+
+def compare_with_git(name: str, version: str, artifact: bytes, repository: str) -> None:
+    with (
+        tempfile.TemporaryDirectory() as scratch,
+        tarfile.open(fileobj=io.BytesIO(artifact), mode="r:gz") as archive,
+    ):
+        tree = checkout_tag(version, repository, scratch)
+        listing = subprocess.run(
             ["git", "-C", str(tree), "ls-files", "-z"],
             capture_output=True,
             text=True,
             check=True,
         )
-        tracked = set(listed.stdout.split("\0")) - {""}
+        tracked = set(listing.stdout.split("\0")) - {""}
         wrong = []
-        with tarfile.open(fileobj=io.BytesIO(artifact), mode="r:gz") as archive:
-            for member in archive:
-                name = member.name.removeprefix("./")
-                if member.isdir() or name in GENERATED:
-                    continue
-                path = tree / name
-                if name not in tracked:
-                    wrong.append(name)
-                elif member.issym():
-                    if not path.is_symlink() or os.readlink(path) != member.linkname:
-                        wrong.append(name)
-                elif not member.isfile() or path.is_symlink():
-                    wrong.append(name)
-                else:
-                    content = archive.extractfile(member)
-                    if content is None or content.read() != path.read_bytes():
-                        wrong.append(name)
+        for member in archive:
+            if member.isdir() or member.name in GENERATED:
+                continue
+            path = tree / member.name
+            if member.name not in tracked:
+                wrong.append(member.name)
+            elif member.issym():
+                if not path.is_symlink() or os.readlink(path) != member.linkname:
+                    wrong.append(member.name)
+            elif not member.isfile() or path.is_symlink():
+                wrong.append(member.name)
+            else:
+                content = archive.extractfile(member)
+                if content is None or content.read() != path.read_bytes():
+                    wrong.append(member.name)
         if wrong:
             raise RuntimeError(
                 f"{repository}: the artifact is not what the {version} tag holds: "
                 + ", ".join(sorted(wrong)[:10])
             )
+        check_manifests(name, version, archive)
 
 
 def galaxy_sha256(name: str, version: str) -> str:
@@ -144,7 +183,7 @@ def galaxy_sha256(name: str, version: str) -> str:
             f"{name} {version}: artifact hashes to {computed}, Galaxy publishes {published}"
         )
     repository = f"{GIT_BASE}/{GIT_REPOSITORIES.get(name, name)}.git"
-    compare_with_git(version, artifact, repository)
+    compare_with_git(name, version, artifact, repository)
     return computed
 
 

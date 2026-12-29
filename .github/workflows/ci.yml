@@ -195,6 +195,7 @@ jobs:
             # Note: .devcontainer/ (repo's dev environment) is intentionally excluded
             # Only devcontainers/ (published stacks) triggers the image jobs
             ansible:
+              - 'molecule/**'
               - 'playbooks/**'
               - 'roles/**'
               - 'collections/**'
