@@ -1,5 +1,10 @@
+import hashlib
 import importlib.util
+import io
+import json
+import subprocess
 import sys
+import tarfile
 from pathlib import Path
 from types import ModuleType
 
@@ -105,3 +110,104 @@ def test_galaxy_sha256_rejects_an_artifact_galaxy_did_not_publish(
 
     with pytest.raises(RuntimeError, match="Galaxy publishes"):
         MODULE.galaxy_sha256("ansible.posix", "2.2.2")
+
+
+def _git(cwd: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+        cwd=cwd,
+        check=True,
+        capture_output=True,
+    )
+
+
+def _upstream(tmp_path: Path) -> str:
+    repo = tmp_path / "upstream"
+    (repo / "plugins").mkdir(parents=True)
+    (repo / "plugins" / "a.py").write_text("print('a')\n")
+    (repo / "plugins" / "b.py").symlink_to("a.py")
+    (repo / "README.md").write_text("not in the artifact\n")
+    _git(repo, "init", "-q")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-qm", "release")
+    _git(repo, "tag", "1.0.0")
+    return repo.as_uri()
+
+
+def _artifact(files: dict[str, str], links: dict[str, str] | None = None) -> bytes:
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
+        for name, content in {
+            **files,
+            "MANIFEST.json": "{}",
+            "FILES.json": "{}",
+        }.items():
+            member = tarfile.TarInfo(name)
+            member.size = len(content.encode())
+            archive.addfile(member, io.BytesIO(content.encode()))
+        for name, target in (links or {}).items():
+            member = tarfile.TarInfo(name)
+            member.type = tarfile.SYMTYPE
+            member.linkname = target
+            archive.addfile(member)
+    return buffer.getvalue()
+
+
+CLEAN = {"plugins/a.py": "print('a')\n"}
+
+
+def test_compare_with_git_accepts_the_tagged_files(tmp_path: Path) -> None:
+    MODULE.compare_with_git(
+        "1.0.0", _artifact(CLEAN, {"plugins/b.py": "a.py"}), _upstream(tmp_path)
+    )
+
+
+@pytest.mark.parametrize(
+    ("files", "links"),
+    [
+        ({"plugins/a.py": "print('evil')\n"}, {}),
+        ({**CLEAN, "plugins/evil.py": "x\n"}, {}),
+        (CLEAN, {"plugins/b.py": "/etc/passwd"}),
+        (CLEAN, {"plugins/new.py": "a.py"}),
+        ({**CLEAN, "../outside.py": "x\n"}, {}),
+        ({**CLEAN, "sub/MANIFEST.json": "{}"}, {}),
+    ],
+)
+def test_compare_with_git_refuses_anything_else(
+    tmp_path: Path, files: dict[str, str], links: dict[str, str]
+) -> None:
+    with pytest.raises(RuntimeError, match="not what the 1.0.0 tag"):
+        MODULE.compare_with_git("1.0.0", _artifact(files, links), _upstream(tmp_path))
+
+
+def test_compare_with_git_refuses_a_version_without_a_tag(tmp_path: Path) -> None:
+    with pytest.raises(RuntimeError, match="no tag 9.9.9"):
+        MODULE.compare_with_git("9.9.9", _artifact(CLEAN), _upstream(tmp_path))
+
+
+def test_galaxy_sha256_compares_the_artifact_with_its_repository(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    body = b"artifact"
+    digest = hashlib.sha256(body).hexdigest()
+    name = "community.library_inventory_filtering_v1"
+    detail = json.dumps(
+        {
+            "artifact": {"sha256": digest},
+            "download_url": "https://example.invalid/a.tar.gz",
+        }
+    ).encode()
+    seen: list[tuple[str, bytes, str]] = []
+    monkeypatch.setattr(
+        MODULE, "http_get", lambda url: body if url.endswith(".gz") else detail
+    )
+    monkeypatch.setattr(MODULE, "compare_with_git", lambda *args: seen.append(args))
+
+    assert MODULE.galaxy_sha256(name, "1.1.5") == digest
+    assert seen == [
+        (
+            "1.1.5",
+            body,
+            "https://github.com/ansible-collections/community.library_inventory_filtering.git",
+        )
+    ]

@@ -4,7 +4,8 @@
 #
 # Renovate bumps the version (the galaxy-collection custom manager in
 # renovate.json) and Renovate Post-Process rewrites the sha256 with
-# scripts/refresh-collection-pins.py. The build checks every artifact
+# scripts/refresh-collection-pins.py, which also refuses an artifact that
+# differs from the version's Git tag. The build checks every artifact
 # against this file, so a version moved without its hash fails the build.
 #
 # community.library_inventory_filtering_v1 is not used directly: both
