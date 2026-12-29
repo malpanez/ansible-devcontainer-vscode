@@ -30,6 +30,7 @@ Each ADR includes:
 | [0002](0002-git-flow-branching-strategy.md) | Git Flow Branching Strategy | Accepted | 2024-10-20 |
 | [0003](0003-editorconfig-vs-prettier.md) | EditorConfig Instead of Prettier for Formatting | Accepted | 2024-12-03 |
 | [0004](0004-agent-devcontainer-variant.md) | Dev Container Variant for AI Agents | Proposed | 2026-12-26 |
+| [0005](0005-collection-mirror.md) | Curated Mirror of the Pinned Ansible Collections | Proposed | 2026-12-29 |
 
 ## Status Definitions
 
