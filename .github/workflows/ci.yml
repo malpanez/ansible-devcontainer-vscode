@@ -365,6 +365,9 @@ jobs:
               - 'devcontainers/*/Dockerfile*'
               - '.devcontainer/Dockerfile*'
               - 'devcontainers/scripts/install-aws-cli.sh'
+              # tests/test_install_collections.py and
+              # tests/test_install_lint_collections.py run it.
+              - 'devcontainers/ansible/install-collections.sh'
               # tests/test_check_devcontainer_images.py runs the offline check
               # on these; tests/test_test_devcontainer_profile.py renders the
               # profiles among them.
@@ -551,13 +554,6 @@ jobs:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
 
-      - name: Cache Ansible collections
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-        with:
-          path: ~/.ansible/collections
-          key: ansible-collections-${{ hashFiles('requirements.yml') }}
-          restore-keys: ansible-collections-
-
       - name: Install dependencies
         run: |
           # Install from the generated export, not by re-resolving
@@ -571,7 +567,12 @@ jobs:
           uv pip install --system --no-deps .
           export PATH="$HOME/.local/bin:$PATH"
           echo "$HOME/.local/bin" >> $GITHUB_PATH
-          ansible-galaxy collection install -r requirements.yml
+          # The versions the images ship, checked against their sha256. This
+          # was `ansible-galaxy collection install -r requirements.yml`, whose
+          # ranges took the newest release of the day straight from Galaxy.
+          mkdir -p "$HOME/.ansible/collections"
+          bash devcontainers/ansible/install-collections.sh \
+            "$HOME/.ansible/collections" devcontainers/ansible/collections.txt
 
       - name: Run test playbook
         run: |
@@ -2154,12 +2155,6 @@ jobs:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
 
-      - name: Cache Ansible collections
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-        with:
-          path: ~/.ansible/collections
-          key: ansible-collections-${{ hashFiles('requirements.yml') }}
-
       - name: Install dependencies
         run: |
           # Install from the generated export, not by re-resolving
@@ -2173,7 +2168,12 @@ jobs:
           uv pip install --system --no-deps .
           export PATH="$HOME/.local/bin:$PATH"
           echo "$HOME/.local/bin" >> $GITHUB_PATH
-          ansible-galaxy collection install -r requirements.yml
+          # The versions the images ship, checked against their sha256. This
+          # was `ansible-galaxy collection install -r requirements.yml`, whose
+          # ranges took the newest release of the day straight from Galaxy.
+          mkdir -p "$HOME/.ansible/collections"
+          bash devcontainers/ansible/install-collections.sh \
+            "$HOME/.ansible/collections" devcontainers/ansible/collections.txt
 
       - name: Run Molecule
         run: |

@@ -1,4 +1,6 @@
 ---
+# Ranges the ansible image already satisfies with the collections it bakes in,
+# so opening this repository in it asks Galaxy for nothing.
 collections:
   - name: ansible.posix
     version: ">=1.5.0"
@@ -9,13 +11,14 @@ collections:
   - name: community.docker
     version: ">=3.4.0"
 
-  - name: kubernetes.core
-    version: ">=3.0.0"
+  # Uncomment as needed. None of these is in the ansible image (amazon.aws is in
+  # ansible-aws), so each one makes the dev container download from Galaxy.
+  # - name: amazon.aws
+  #   version: ">=7.0.0"
 
-  - name: amazon.aws
-    version: ">=7.0.0"
+  # - name: kubernetes.core
+  #   version: ">=3.0.0"
 
-  # Uncomment as needed
   # - name: azure.azcollection
   #   version: ">=2.0.0"
 

@@ -9,6 +9,8 @@
     ansible_environment_python_requirements_file: /workspace/requirements-ansible.txt
     ansible_environment_collection_requirements_file: /workspace/requirements.yml
     ansible_environment_uv_break_system_packages: true
+    ansible_environment_galaxy_extra_args: ['--offline']
+    pinned_collections_cache: "{{ lookup('ansible.builtin.env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/collections"
     devcontainer_base_user: vscode
     devcontainer_base_timezone: Europe/Dublin
     python_tools_devcontainer_user: vscode
@@ -48,12 +50,8 @@
         mode: "0644"
       become: false
 
-    - name: Copy Ansible collection requirements
-      ansible.builtin.copy:
-        src: "{{ playbook_dir }}/../../requirements.yml"
-        dest: /workspace/requirements.yml
-        mode: "0644"
-      become: false
+    - name: Provide the pinned collections
+      ansible.builtin.include_tasks: ../shared/pinned-collections.yml
 
     - name: Copy Dev Container templates
       ansible.builtin.copy:
