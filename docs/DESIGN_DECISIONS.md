@@ -18,15 +18,31 @@ A daily CI run (`build-containers.yml`) rebuilds every image from scratch, so OS
 
 ### AI agents inside devcontainers
 
-Giving an AI agent (Claude Code, Copilot, Cursor, etc.) broad file-system and shell permissions on your laptop is a real risk. The same agent running inside a devcontainer has a naturally bounded blast radius:
+Giving an AI agent (Claude Code, Copilot, Cursor, etc.) broad file-system and shell permissions on your laptop is a real risk. Running it in a devcontainer reduces that risk. It does not remove it, and these images are not a sandbox for untrusted code.
 
-- **Host OS is untouched** — the agent can only affect the mounted workspace
-- **Recovery is trivial** — `git reset --hard` + rebuild restores the full environment in seconds
-- **Credentials stay isolated** — only what you explicitly mount is visible
-- **Audit trail is git** — every change the agent makes is tracked and reversible
+What the default templates give you:
 
-The devcontainer is not just a development convenience. For AI-assisted workflows, it is a safe execution sandbox.
+- **A separate file system.** The agent sees the container and the mounted workspace, not the rest of your home directory.
+- **No root.** The user is `vscode`, and the images ship no `sudo`.
+- **A disposable toolchain.** Rebuilding the container restores the tools. It does not restore the workspace or the named volumes.
 
+What they do not protect:
+
+- **Your Git and SSH access.** The Dev Containers extension [copies your `.gitconfig`, reuses your host's credential helper, and forwards your SSH agent](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials) if one is running, without any mount. An agent cannot read a key held by the forwarded SSH agent, but it can use it to push or to log in to servers. It can read the HTTPS token your credential helper returns. GPG keys are shared too where the image has `gnupg`, as the base and Ansible images do.
+- **Anything else inside the container.** The templates do not restrict outbound traffic. Malicious code or a prompt injection can send out source code, `.secrets/`, cloud logins, and the agent's own credentials. Anthropic gives [the same warning](https://code.claude.com/docs/en/devcontainer) for Claude Code.
+- **Your infrastructure.** `terraform apply`, a playbook run, or a `git push` acts on real systems. `git reset` does not undo it.
+- **The host, through the workspace.** The workspace is mounted read-write. `initializeCommand` in `devcontainer.json` [runs on the host](https://containers.dev/implementors/json_reference/#lifecycle-scripts), and Git hooks and editor tasks run wherever you next use them. `.git/config` can also name commands for Git to run. Review changes to `.devcontainer/`, `.vscode/`, `.git/hooks/`, and `.git/config`; Git does not track the last two.
+- **Untracked files.** `git reset --hard` restores tracked files only.
+- **Other projects that use these templates.** Cache volumes such as `uv-cache` have fixed names, so every project that uses a template with that volume shares it. `uv-cache` is in the Ansible, Terraform, and LaTeX templates.
+
+Some variants isolate less:
+
+- `docker-socket` gives the container control of the host's Docker daemon, which is equivalent to root on the host.
+- `dind` runs with `--privileged`.
+- `podman-host` runs with `--privileged` and as `root`. Rootless Podman maps that to your own user, so treat the agent as having your own access to the host.
+- `podman` turns off seccomp, AppArmor, and SELinux separation, unmasks system paths, and adds `/dev/fuse` and `/dev/net/tun`.
+
+Do not run an agent without permission prompts in `docker-socket`, `dind`, or `podman-host`. In the others, do it only with a repository you trust, no production credentials, no SSH agent running on the host, and no host Git credentials. For the last one, the extension has the setting `dev.containers.gitCredentialHelperConfigLocation`, which accepts `none`; its effect has not been tested here.
 
 ### Why not distroless or Alpine?
 

@@ -137,8 +137,8 @@
         fail_msg: "pytest missing or unexpected version output."
 
     # From the repository root, so its ansible.cfg (collections_path =
-    # ./collections:...) applies as it does to `ansible-galaxy collection
-    # install -r requirements.yml`. Tasks otherwise run in playbooks/, where
+    # ./collections:~/.ansible/collections) applies: CI installs the pinned
+    # collections into the second one. Tasks otherwise run in playbooks/, where
     # only the default paths are searched: the check passed there only while
     # the ansible package bundled every collection in site-packages.
     - name: Verify Ansible collections

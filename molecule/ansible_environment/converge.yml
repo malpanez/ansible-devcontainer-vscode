@@ -7,6 +7,7 @@
     test_workspace_dir: /workspace
     test_python_requirements_file: /workspace/requirements-ansible.txt
     test_collection_requirements_file: /workspace/requirements.yml
+    pinned_collections_cache: "{{ lookup('ansible.builtin.env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/collections"
   gather_facts: false
   pre_tasks:
     - name: Bootstrap writable Ansible tmp directory
@@ -45,13 +46,8 @@
         group: "{{ test_devcontainer_user }}"
         mode: '0644'
 
-    - name: Deploy collection requirements for testing
-      ansible.builtin.copy:
-        src: files/requirements.yml
-        dest: "{{ test_collection_requirements_file }}"
-        owner: "{{ test_devcontainer_user }}"
-        group: "{{ test_devcontainer_user }}"
-        mode: '0644'
+    - name: Provide the pinned collections
+      ansible.builtin.include_tasks: ../shared/pinned-collections.yml
 
   roles:
     - role: ansible_environment
@@ -62,3 +58,4 @@
         ansible_environment_collection_requirements_file: "{{ test_collection_requirements_file }}"
         ansible_environment_uv_enforce_checksum: false
         ansible_environment_uv_break_system_packages: true
+        ansible_environment_galaxy_extra_args: ['--offline']

@@ -1352,7 +1352,7 @@ def test_make_lint_is_the_command_ci_runs() -> None:
     )
     recipe = " ".join(_make_recipe("lint-deps"))
     assert "uv sync --locked --no-build" in recipe
-    assert "devcontainers/ansible/install-collections.sh" in recipe
+    assert "scripts/install-lint-collections.sh" in recipe
     assert "devcontainers/ansible/collections.txt" in recipe
 
 

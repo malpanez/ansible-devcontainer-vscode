@@ -29,6 +29,7 @@ Each ADR includes:
 | [0001](0001-use-uv-for-python-management.md) | Use uv for Python Package Management | Accepted | 2024-11-15 |
 | [0002](0002-git-flow-branching-strategy.md) | Git Flow Branching Strategy | Accepted | 2024-10-20 |
 | [0003](0003-editorconfig-vs-prettier.md) | EditorConfig Instead of Prettier for Formatting | Accepted | 2024-12-03 |
+| [0004](0004-agent-devcontainer-variant.md) | Dev Container Variant for AI Agents | Proposed | 2026-12-26 |
 
 ## Status Definitions
 
